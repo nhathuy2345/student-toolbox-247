@@ -1,8 +1,22 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
-import { ArrowLeft, Check, Crown, Zap, Shield, Sparkles, Calendar } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Crown,
+  Zap,
+  Shield,
+  Sparkles,
+  Calendar,
+  X,
+  Copy,
+  CheckCircle2,
+  Loader2,
+  QrCode,
+} from "lucide-react";
 
 const plans = [
   {
@@ -15,6 +29,7 @@ const plans = [
     bg: "bg-slate-50",
     features: [
       "5 lượt dùng công cụ AI / ngày",
+      "5 lượt tạo CV bằng AI / ngày",
       "3 lượt kiểm tra đạo văn / ngày",
       "Tạo Flashcard cơ bản",
       "Hỗ trợ qua Email",
@@ -32,6 +47,7 @@ const plans = [
     bg: "bg-blue-50 dark:bg-blue-500/10",
     features: [
       "100 lượt dùng công cụ AI / ngày",
+      "100 lượt tạo CV bằng AI / ngày",
       "20 lượt kiểm tra đạo văn / ngày",
       "Tạo Quiz không giới hạn",
       "Xử lý file Word/PDF dung lượng lớn",
@@ -51,6 +67,7 @@ const plans = [
     bg: "bg-amber-50 dark:bg-amber-500/10",
     features: [
       "Không giới hạn mọi công cụ AI",
+      "Không giới hạn lượt tạo CV bằng AI",
       "Không giới hạn kiểm tra đạo văn",
       "Xử lý văn bản siêu dài",
       "Hỗ trợ 24/7",
@@ -69,6 +86,69 @@ function formatDate(dateStr?: string) {
 
 export default function PricingPage() {
   const { user, isLoaded } = useUser();
+
+  const [creatingOrder, setCreatingOrder] = useState<string | null>(null);
+  const [paymentOrder, setPaymentOrder] = useState<{
+    orderCode: string;
+    planId: "pro" | "premium";
+    amount: number;
+    bankCode: string;
+    accountNumber: string;
+    accountName: string;
+    qrUrl: string;
+  } | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState<"pending" | "paid" | "expired">("pending");
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!paymentOrder || paymentStatus !== "pending") return;
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/sepay/status?orderCode=${encodeURIComponent(paymentOrder.orderCode)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === "paid") {
+          setPaymentStatus("paid");
+          await user?.reload();
+        } else if (data.status === "expired") {
+          setPaymentStatus("expired");
+        }
+      } catch {
+        // ignore transient polling errors
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [paymentOrder, paymentStatus, user]);
+
+  const handleBuyPlan = async (planId: "pro" | "premium") => {
+    setCreatingOrder(planId);
+    try {
+      const res = await fetch("/api/sepay/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Không thể tạo đơn thanh toán.");
+        return;
+      }
+      setPaymentStatus("pending");
+      setPaymentOrder(data);
+    } catch {
+      alert("Lỗi kết nối máy chủ thanh toán.");
+    } finally {
+      setCreatingOrder(null);
+    }
+  };
+
+  const copyText = (text: string, field: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 1500);
+  };
 
   const currentPlanId = isLoaded
     ? ((user?.publicMetadata?.plan as string) || "free")
@@ -196,15 +276,30 @@ export default function PricingPage() {
                 </div>
 
                 <button 
-                  disabled={isCurrent || isDowngrade}
-                  className={`w-full py-4 rounded-xl font-bold transition-all mb-8 ${
+                  disabled={isCurrent || isDowngrade || creatingOrder === plan.id}
+                  className={`w-full py-4 rounded-xl font-bold transition-all mb-8 cursor-pointer flex items-center justify-center gap-2 ${
                     isCurrent || isDowngrade
                       ? "bg-slate-200 dark:bg-slate-800 text-slate-500 cursor-not-allowed"
                       : plan.buttonStyle
                   }`}
-                  onClick={() => alert("Tính năng thanh toán tự động (Stripe/VNPay) đang được phát triển!")}
+                  onClick={() => {
+                    if (plan.id === "pro" || plan.id === "premium") {
+                      handleBuyPlan(plan.id);
+                    }
+                  }}
                 >
-                  {isCurrent ? "Gói hiện tại" : isDowngrade ? "Đã bao gồm" : plan.buttonText}
+                  {creatingOrder === plan.id ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      <span>Đang tạo mã QR...</span>
+                    </>
+                  ) : isCurrent ? (
+                    "Gói hiện tại"
+                  ) : isDowngrade ? (
+                    "Đã bao gồm"
+                  ) : (
+                    plan.buttonText
+                  )}
                 </button>
 
                 <div className="space-y-4">
@@ -222,6 +317,109 @@ export default function PricingPage() {
           })}
         </div>
       </main>
+
+      {/* MODAL THANH TOÁN QR SEPAY */}
+      {paymentOrder && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 relative">
+            <button
+              onClick={() => setPaymentOrder(null)}
+              className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              aria-label="Đóng"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="flex items-center gap-2.5 mb-4">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                <QrCode size={20} />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Thanh toán QR SePay
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Gói {paymentOrder.planId === "pro" ? "Pro (Sinh viên)" : "Premium"}
+                </p>
+              </div>
+            </div>
+
+            {paymentStatus === "paid" ? (
+              <div className="py-8 text-center">
+                <CheckCircle2 size={56} className="text-emerald-500 mx-auto mb-3" />
+                <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+                  Thanh toán thành công!
+                </h4>
+                <p className="text-sm text-slate-500 mb-6">
+                  Tài khoản của bạn đã được nâng cấp lên gói{" "}
+                  <span className="font-bold uppercase text-blue-600">{paymentOrder.planId}</span>.
+                </p>
+                <button
+                  onClick={() => setPaymentOrder(null)}
+                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition cursor-pointer"
+                >
+                  Hoàn tất
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="bg-slate-50 dark:bg-slate-950 rounded-2xl p-4 flex flex-col items-center border border-slate-100 dark:border-slate-800 mb-4">
+                  <img
+                    src={paymentOrder.qrUrl}
+                    alt="QR SePay"
+                    className="w-56 h-56 object-contain rounded-xl bg-white p-2 shadow-xs"
+                  />
+                  <div className="mt-3 flex items-center gap-2 text-xs font-medium text-blue-600 dark:text-blue-400">
+                    {paymentStatus === "pending" ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        <span>Đang chờ xác nhận chuyển khoản tự động...</span>
+                      </>
+                    ) : (
+                      <span className="text-rose-500">Đơn thanh toán đã hết hạn.</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 text-sm">
+                  <div className="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+                    <span className="text-slate-500">Ngân hàng</span>
+                    <span className="font-bold text-slate-900 dark:text-white">{paymentOrder.bankCode}</span>
+                  </div>
+                  <div className="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+                    <span className="text-slate-500">Số tài khoản</span>
+                    <button
+                      onClick={() => copyText(paymentOrder.accountNumber, "acc")}
+                      className="inline-flex items-center gap-1.5 font-bold text-slate-900 dark:text-white hover:text-blue-600 cursor-pointer"
+                    >
+                      <span>{paymentOrder.accountNumber}</span>
+                      <Copy size={13} />
+                      {copiedField === "acc" && <span className="text-[11px] text-emerald-500">Đã chép</span>}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800">
+                    <span className="text-slate-500">Số tiền</span>
+                    <span className="font-bold text-blue-600">
+                      {paymentOrder.amount.toLocaleString("vi-VN")}đ
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-1.5">
+                    <span className="text-slate-500">Nội dung CK</span>
+                    <button
+                      onClick={() => copyText(paymentOrder.orderCode, "code")}
+                      className="inline-flex items-center gap-1.5 font-bold text-amber-600 hover:text-amber-500 cursor-pointer"
+                    >
+                      <span>{paymentOrder.orderCode}</span>
+                      <Copy size={13} />
+                      {copiedField === "code" && <span className="text-[11px] text-emerald-500">Đã chép</span>}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -175,6 +175,15 @@ const tools = [
     color: "text-amber-600",
     bg: "bg-amber-600/10",
     border: "group-hover:border-amber-600/50",
+  },{
+    name: "Tạo CV Chuẩn ATS",
+    desc: "15 mẫu CV đẹp, AI viết nội dung tự động, xem trước trực tiếp và xuất PDF chuẩn ATS.",
+    icon: FileText,
+    href: "/tao-cv",
+    category: "utility",
+    color: "text-blue-600",
+    bg: "bg-blue-600/10",
+    border: "group-hover:border-blue-600/50",
   },
 ];
 
