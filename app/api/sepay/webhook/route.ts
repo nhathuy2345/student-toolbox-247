@@ -17,7 +17,7 @@ type OrderData = {
 
 export async function POST(req: Request) {
   try {
-    const expectedKey = process.env.SEPAY_WEBHOOK_API_KEY;
+    const expectedKey = process.env.NEXT_PUBLIC_SEPAY_WEBHOOK_API_KEY;
     if (expectedKey) {
       const authHeader = req.headers.get("authorization") || "";
       if (authHeader !== `Apikey ${expectedKey}`) {

@@ -24,13 +24,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Gói dịch vụ không hợp lệ." }, { status: 400 });
     }
 
-    const bankCode = process.env.SEPAY_BANK_CODE || "MB";
-    const accountNumber = process.env.SEPAY_ACCOUNT_NUMBER;
-    const accountName = process.env.SEPAY_ACCOUNT_NAME || "STUDENT TOOLBOX";
+    const bankCode = process.env.NEXT_PUBLIC_SEPAY_BANK_CODE || "MB";
+    const accountNumber = process.env.NEXT_PUBLIC_SEPAY_ACCOUNT_NUMBER;
+    const accountName = process.env.NEXT_PUBLIC_SEPAY_ACCOUNT_NAME || "STUDENT TOOLBOX";
 
     if (!accountNumber) {
       return NextResponse.json(
-        { error: "Chưa cấu hình SEPAY_ACCOUNT_NUMBER trong biến môi trường." },
+        { error: "Chưa cấu hình NEXT_PUBLIC_SEPAY_ACCOUNT_NUMBER trong biến môi trường." },
         { status: 500 }
       );
     }
