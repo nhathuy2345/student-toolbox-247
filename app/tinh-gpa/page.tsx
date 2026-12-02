@@ -51,7 +51,7 @@ export default function GPACalculator() {
           </div>
 
           <div className="space-y-3">
-            {subjects.map((sub, index) => (
+            {subjects.map((sub) => (
               <div key={sub.id} className="flex flex-wrap md:flex-nowrap items-center gap-3 p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-100 dark:border-slate-800">
                 <input 
                   type="text" 
@@ -94,7 +94,7 @@ export default function GPACalculator() {
         </div>
 
         {/* Kết quả */}
-        <div className="bg-gradient-to-tr from-emerald-500 to-teal-400 rounded-3xl p-8 text-white shadow-xl shadow-emerald-500/20 flex items-center justify-between">
+        <div className="bg-linear-to-tr from-emerald-500 to-teal-400 rounded-3xl p-8 text-white shadow-xl shadow-emerald-500/20 flex items-center justify-between">
           <div>
             <p className="text-emerald-50 font-medium mb-1">Điểm trung bình tích lũy (GPA)</p>
             <p className="text-sm text-emerald-100/80">Tổng tín chỉ: {totalCredits}</p>

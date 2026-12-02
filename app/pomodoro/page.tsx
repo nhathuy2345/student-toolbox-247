@@ -10,24 +10,31 @@ export default function Pomodoro() {
   const [mode, setMode] = useState<"focus" | "break">("focus");
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isRunning && timeLeft > 0) {
-      interval = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
-    } else if (timeLeft === 0) {
-      setIsRunning(false);
-      // Chuyển chế độ
-      if (mode === "focus") {
-        setMode("break");
-        setTimeLeft(5 * 60);
-      } else {
-        setMode("focus");
-        setTimeLeft(25 * 60);
-      }
-      // Có thể thêm âm thanh báo thức ở đây
-      alert(mode === "focus" ? "Hết giờ tập trung! Nghỉ ngơi 5 phút thôi." : "Hết giờ nghỉ! Quay lại học nào.");
-    }
+    if (!isRunning) return;
+
+    const interval = setInterval(() => {
+      setTimeLeft((previous) => {
+        if (previous <= 1) {
+          queueMicrotask(() => {
+            setIsRunning(false);
+            if (mode === "focus") {
+              setMode("break");
+              setTimeLeft(5 * 60);
+              alert("Hết giờ tập trung! Nghỉ ngơi 5 phút thôi.");
+            } else {
+              setMode("focus");
+              setTimeLeft(25 * 60);
+              alert("Hết giờ nghỉ! Quay lại học nào.");
+            }
+          });
+          return 0;
+        }
+        return previous - 1;
+      });
+    }, 1000);
+
     return () => clearInterval(interval);
-  }, [isRunning, timeLeft, mode]);
+  }, [isRunning, mode]);
 
   const toggleTimer = () => setIsRunning(!isRunning);
   

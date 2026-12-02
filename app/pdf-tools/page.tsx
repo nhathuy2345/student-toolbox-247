@@ -41,9 +41,9 @@ export default function PDFTools() {
       }
 
       const pdfBytes = await mergedPdf.save();
-      const blob = new Blob([pdfBytes as any], { type: "application/pdf" });
+      const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
       setDownloadUrl(URL.createObjectURL(blob));
-    } catch (err) {
+    } catch {
       setError("Lỗi khi gộp file. Hãy chắc chắn các file không bị khóa mật khẩu.");
     } finally {
       setIsProcessing(false);
@@ -99,10 +99,10 @@ export default function PDFTools() {
       copiedPages.forEach((page) => newPdf.addPage(page));
 
       const pdfBytes = await newPdf.save();
-      const blob = new Blob([pdfBytes as any], { type: "application/pdf" });
+      const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
       setDownloadUrl(URL.createObjectURL(blob));
-    } catch (err: any) {
-      setError(err.message || "Lỗi khi tách file. Hãy kiểm tra lại định dạng file.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Lỗi khi tách file. Hãy kiểm tra lại định dạng file.");
     } finally {
       setIsProcessing(false);
     }

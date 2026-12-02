@@ -32,7 +32,7 @@ export function UpgradeOrBadge() {
       <Link
         href="/nang-cap"
         title="Gói Pro đang hoạt động"
-        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-blue-600/15 to-purple-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-extrabold tracking-wide shadow-sm"
+        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-linear-to-r from-blue-600/15 to-purple-600/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 text-xs font-extrabold tracking-wide shadow-sm"
       >
         <Sparkles size={15} />
         <span>PRO</span>
@@ -44,7 +44,7 @@ export function UpgradeOrBadge() {
   return (
     <Link
       href="/nang-cap"
-      className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white text-sm font-bold shadow-lg shadow-orange-500/20 hover:scale-105 transition-transform"
+      className="flex items-center gap-2 px-4 py-2 rounded-full bg-linear-to-r from-amber-400 to-orange-500 text-white text-sm font-bold shadow-lg shadow-orange-500/20 hover:scale-105 transition-transform"
     >
       <Crown size={16} />
       <span className="hidden sm:inline">Nâng cấp Pro</span>

@@ -67,11 +67,12 @@ export async function POST(req: Request) {
     try {
       const quizData = JSON.parse(resultText);
       return NextResponse.json({ quiz: quizData });
-    } catch (parseError) {
+    } catch {
       return NextResponse.json({ error: "AI trả về sai định dạng, vui lòng thử lại." }, { status: 500 });
     }
 
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Lỗi server" }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Lỗi server";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

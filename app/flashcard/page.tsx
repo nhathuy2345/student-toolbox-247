@@ -37,8 +37,8 @@ export default function FlashcardGenerator() {
       if (!res.ok) throw new Error(data.error || "Lỗi xử lý");
       
       setCards(data.cards);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Lỗi xử lý");
     } finally {
       setIsLoading(false);
     }
@@ -78,7 +78,7 @@ export default function FlashcardGenerator() {
         
         {/* CỘT TRÁI: NHẬP LIỆU */}
         <div className="w-full lg:w-1/3 flex flex-col gap-4 shrink-0">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col flex-1 h-[500px] lg:h-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col flex-1 h-125 lg:h-auto">
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Nội dung cần học</span>
             </div>
@@ -108,13 +108,13 @@ export default function FlashcardGenerator() {
         </div>
 
         {/* CỘT PHẢI: GIAO DIỆN LẬT THẺ */}
-        <div className="w-full lg:w-2/3 flex flex-col items-center justify-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden min-h-[500px]">
+        <div className="w-full lg:w-2/3 flex flex-col items-center justify-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden min-h-125">
           
           {!cards ? (
             <div className="flex flex-col items-center justify-center text-slate-400 p-6 text-center">
               <Layers size={64} className="mb-4 opacity-20" />
               <p className="text-lg font-medium">Chưa có Flashcard</p>
-              <p className="text-sm mt-2 max-w-xs">Nhập nội dung và bấm "Tạo bộ Flashcard", AI sẽ thiết kế thẻ ghi nhớ cho bạn.</p>
+              <p className="text-sm mt-2 max-w-xs">Nhập nội dung và bấm &quot;Tạo bộ Flashcard&quot;, AI sẽ thiết kế thẻ ghi nhớ cho bạn.</p>
             </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-6 md:p-12">
@@ -129,7 +129,7 @@ export default function FlashcardGenerator() {
 
               {/* THẺ 3D */}
               <div 
-                className="relative w-full max-w-md aspect-[4/3] cursor-pointer group"
+                className="relative w-full max-w-md aspect-4/3 cursor-pointer group"
                 style={{ perspective: "1000px" }}
                 onClick={() => setIsFlipped(!isFlipped)}
               >
@@ -152,7 +152,7 @@ export default function FlashcardGenerator() {
 
                   {/* MẶT SAU */}
                   <div 
-                    className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-3xl shadow-xl border border-indigo-400 flex flex-col items-center justify-center p-8 text-center"
+                    className="absolute inset-0 bg-linear-to-tr from-indigo-500 to-purple-500 rounded-3xl shadow-xl border border-indigo-400 flex flex-col items-center justify-center p-8 text-center"
                     style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
                   >
                     <span className="text-xs font-bold uppercase tracking-widest text-white/80 mb-4 bg-white/20 px-3 py-1 rounded-full">Câu trả lời</span>

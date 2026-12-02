@@ -108,7 +108,7 @@ export default function CitationGenerator() {
             <button 
               onClick={generateCitation}
               disabled={!author || !title}
-              className="w-full py-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold text-lg hover:opacity-90 transition-all disabled:opacity-50 shadow-lg shadow-purple-500/20"
+              className="w-full py-4 rounded-xl bg-linear-to-r from-purple-600 to-blue-600 text-white font-bold text-lg hover:opacity-90 transition-all disabled:opacity-50 shadow-lg shadow-purple-500/20"
             >
               Tạo Trích Dẫn
             </button>

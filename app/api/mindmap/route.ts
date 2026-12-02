@@ -56,7 +56,8 @@ export async function POST(req: Request) {
     resultText = resultText.replace(/```markdown/g, "").replace(/```/g, "").trim();
 
     return NextResponse.json({ markdown: resultText });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Lỗi server" }, { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Lỗi server";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

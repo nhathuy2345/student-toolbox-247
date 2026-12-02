@@ -116,7 +116,7 @@ export default function WordCounter() {
             </div>
 
             {/* Card: Thời gian đọc (To hơn) */}
-            <div className="bg-gradient-to-br from-rose-500 to-orange-500 p-6 rounded-2xl shadow-lg shadow-rose-500/20 text-white">
+            <div className="bg-linear-to-br from-rose-500 to-orange-500 p-6 rounded-2xl shadow-lg shadow-rose-500/20 text-white">
               <div className="flex items-center gap-2 mb-2 opacity-90">
                 <Clock size={18} />
                 <span className="text-sm font-bold uppercase tracking-wider">Thời gian đọc</span>

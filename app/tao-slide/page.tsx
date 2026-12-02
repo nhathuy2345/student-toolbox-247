@@ -35,8 +35,8 @@ export default function SlideGenerator() {
       if (!res.ok) throw new Error(data.error || "Lỗi xử lý");
       
       setSlides(data.slides);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Lỗi xử lý");
     } finally {
       setIsLoading(false);
     }
@@ -76,7 +76,7 @@ export default function SlideGenerator() {
         
         {/* CỘT TRÁI: NHẬP LIỆU */}
         <div className="w-full lg:w-1/3 flex flex-col gap-4 shrink-0">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col flex-1 h-[500px] lg:h-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col flex-1 h-125 lg:h-auto">
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Chủ đề / Nội dung</span>
             </div>
@@ -158,7 +158,7 @@ export default function SlideGenerator() {
                       {/* Nội dung Slide */}
                       <div className="flex-1 bg-slate-50 dark:bg-slate-950 p-5 md:p-6 rounded-2xl border border-slate-100 dark:border-slate-800 hover:border-fuchsia-300 dark:hover:border-fuchsia-500/50 transition-colors relative">
                         {/* Chấm tròn trên mobile */}
-                        <div className="absolute -left-[27px] top-6 w-4 h-4 rounded-full bg-fuchsia-500 border-4 border-white dark:border-slate-900 md:hidden"></div>
+                        <div className="absolute -left-6.75 top-6 w-4 h-4 rounded-full bg-fuchsia-500 border-4 border-white dark:border-slate-900 md:hidden"></div>
                         
                         <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center gap-2">
                           <span className="md:hidden text-fuchsia-500 text-sm">Slide {slide.slideNumber}:</span>

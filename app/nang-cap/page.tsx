@@ -155,7 +155,7 @@ export default function PricingPage() {
 
         <div className="text-center max-w-2xl mx-auto mb-16">
           <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
-            Mở khóa toàn bộ sức mạnh <br className="hidden md:block"/> của <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Student Toolbox</span>
+            Mở khóa toàn bộ sức mạnh <br className="hidden md:block"/> của <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-purple-600">Student Toolbox</span>
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-lg">
             Nâng cấp để có thêm nhiều lượt sử dụng AI, xử lý tài liệu không giới hạn và trải nghiệm tốc độ vượt trội.
@@ -178,7 +178,7 @@ export default function PricingPage() {
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-linear-to-r from-blue-600 to-purple-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">
                     Phổ biến nhất
                   </div>
                 )}
@@ -188,7 +188,7 @@ export default function PricingPage() {
                 </div>
 
                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">{plan.name}</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 min-h-[40px]">{plan.description}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 min-h-10">{plan.description}</p>
 
                 <div className="flex items-end gap-1 mb-8">
                   <span className="text-4xl font-extrabold text-slate-900 dark:text-white">{plan.price}</span>

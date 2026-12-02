@@ -111,7 +111,7 @@ export default function PDFToText() {
           
           {/* CỘT TRÁI: UPLOAD */}
           <div className="space-y-4">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-[500px]">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-125">
               <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
                 <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Tải file lên</span>
                 {fileName && (
@@ -169,7 +169,7 @@ export default function PDFToText() {
           </div>
 
           {/* CỘT PHẢI: KẾT QUẢ TEXT */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-[500px] relative">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-125 relative">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Văn bản trích xuất</span>
               {text && (

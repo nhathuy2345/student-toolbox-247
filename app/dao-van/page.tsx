@@ -153,7 +153,7 @@ export default function PlagiarismChecker() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* LEFT: INPUT */}
           <div className="space-y-4">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-[500px]">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-125">
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -183,7 +183,7 @@ export default function PlagiarismChecker() {
           </div>
 
           {/* RIGHT: ANALYSIS */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm min-h-[500px] flex flex-col">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm min-h-125 flex flex-col">
             {!result ? (
               <div className="flex-1 flex flex-col items-center justify-center text-slate-400 py-16">
                 <ShieldCheck size={64} className="mb-4 opacity-20" />

@@ -7,7 +7,7 @@ const redis = new Redis({
 });
 
 export async function checkRateLimit(toolType: "aiTools" | "plagiarism", limit: number) {
-  const { userId, sessionClaims } = await auth();
+  const { userId } = await auth();
   
   if (!userId) {
     return { success: false, error: "Vui lòng đăng nhập để sử dụng tính năng này." };

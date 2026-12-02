@@ -11,7 +11,7 @@ export default function MindMapGenerator() {
   const [error, setError] = useState("");
   
   const svgRef = useRef<SVGSVGElement>(null);
-  const mmRef = useRef<any>(null);
+  const mmRef = useRef<{ destroy: () => void; fit: () => void } | null>(null);
 
   // Khởi tạo và cập nhật Markmap khi có markdown mới
   useEffect(() => {
@@ -93,8 +93,8 @@ export default function MindMapGenerator() {
       if (!res.ok) throw new Error(data.error || "Lỗi xử lý");
       
       setMarkdown(data.markdown);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Lỗi xử lý");
     } finally {
       setIsLoading(false);
     }
@@ -147,7 +147,7 @@ export default function MindMapGenerator() {
         </div>
 
         {/* CỘT PHẢI: SƠ ĐỒ */}
-        <div className="w-full lg:w-2/3 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden flex flex-col min-h-[500px]">
+        <div className="w-full lg:w-2/3 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden flex flex-col min-h-125">
           <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center absolute top-0 left-0 right-0 z-10">
             <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Sơ đồ tương tác (Kéo thả / Zoom)</span>
             {markdown && (
@@ -169,7 +169,7 @@ export default function MindMapGenerator() {
               <div className="h-full flex flex-col items-center justify-center text-slate-400 p-6 text-center">
                 <Network size={64} className="mb-4 opacity-20" />
                 <p className="text-base font-medium">Chưa có sơ đồ</p>
-                <p className="text-sm mt-2 max-w-xs">Nhập dàn ý và bấm "Tạo Sơ đồ Tư duy", AI sẽ tự động vẽ cây kiến thức cho bạn.</p>
+                <p className="text-sm mt-2 max-w-xs">Nhập dàn ý và bấm &quot;Tạo Sơ đồ Tư duy&quot;, AI sẽ tự động vẽ cây kiến thức cho bạn.</p>
               </div>
             )}
           </div>

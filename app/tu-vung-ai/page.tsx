@@ -37,8 +37,8 @@ export default function VocabAnalyzer() {
       if (!res.ok) throw new Error(data.error || "Lỗi xử lý");
       
       setVocabList(data.vocab);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Lỗi xử lý");
     } finally {
       setIsLoading(false);
     }
@@ -88,7 +88,7 @@ export default function VocabAnalyzer() {
         
         {/* CỘT TRÁI: NHẬP LIỆU */}
         <div className="w-full lg:w-1/3 flex flex-col gap-4 shrink-0">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col flex-1 h-[500px] lg:h-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col flex-1 h-125 lg:h-auto">
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Đoạn văn tiếng Anh</span>
             </div>
@@ -145,7 +145,7 @@ export default function VocabAnalyzer() {
               <div className="h-full flex flex-col items-center justify-center text-slate-400 py-20">
                 <Languages size={64} className="mb-4 opacity-20" />
                 <p className="text-lg font-medium">Chưa có từ vựng</p>
-                <p className="text-sm text-center max-w-xs mt-2">Nhập đoạn văn bản và bấm "Phân tích" để AI trích xuất từ vựng cho bạn.</p>
+                <p className="text-sm text-center max-w-xs mt-2">Nhập đoạn văn bản và bấm &quot;Phân tích&quot; để AI trích xuất từ vựng cho bạn.</p>
               </div>
             ) : filteredList.length === 0 ? (
               <div className="text-center py-16 text-slate-500">
@@ -179,7 +179,7 @@ export default function VocabAnalyzer() {
                         <span className="text-slate-400">Nghĩa:</span> {item.meaning}
                       </p>
                       <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 italic text-slate-600 dark:text-slate-400">
-                        "{item.example}"
+                        &quot;{item.example}&quot;
                       </div>
                     </div>
 

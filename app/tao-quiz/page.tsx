@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, UploadCloud, FileText, CheckCircle2, XCircle, RefreshCw, AlertCircle, Award } from "lucide-react";
+import { ArrowLeft, UploadCloud, CheckCircle2, XCircle, RefreshCw, AlertCircle, Award } from "lucide-react";
 
 type Question = {
   question: string;
@@ -48,8 +48,8 @@ export default function QuizGenerator() {
       } else {
         throw new Error("Chỉ hỗ trợ file .docx hoặc .txt");
       }
-    } catch (err: any) {
-      setError(err.message || "Lỗi đọc file");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Lỗi đọc file");
       setFileName("");
       setFileText("");
     } finally {
@@ -75,8 +75,8 @@ export default function QuizGenerator() {
       setQuiz(data.quiz);
       setAnswers({});
       setIsSubmitted(false);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Lỗi xử lý");
     } finally {
       setIsLoading(false);
     }
@@ -222,7 +222,7 @@ export default function QuizGenerator() {
         {/* GIAO DIỆN 3: KẾT QUẢ */}
         {quiz && isSubmitted && (
           <div className="space-y-6">
-            <div className="bg-gradient-to-tr from-teal-500 to-emerald-400 rounded-3xl p-10 text-white shadow-xl text-center">
+            <div className="bg-linear-to-tr from-teal-500 to-emerald-400 rounded-3xl p-10 text-white shadow-xl text-center">
               <Award size={64} className="mx-auto mb-4 opacity-80" />
               <h2 className="text-2xl font-medium mb-2">Kết quả của bạn</h2>
               <div className="text-6xl font-extrabold mb-2">

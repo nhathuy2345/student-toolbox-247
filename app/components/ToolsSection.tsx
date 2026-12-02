@@ -276,7 +276,7 @@ export function ToolsSection() {
           <p className="text-slate-500 dark:text-slate-400">
             Không tìm thấy công cụ nào khớp với từ khóa{" "}
             <span className="font-semibold text-slate-900 dark:text-white">
-              "{searchQuery}"
+              &quot;{searchQuery}&quot;
             </span>
             .
           </p>

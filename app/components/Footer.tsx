@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck, Scale, Mail, Globe } from "lucide-react";
+import { ShieldCheck, Scale, Mail } from "lucide-react";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -11,7 +11,7 @@ export function Footer() {
         {/* Cột trái: Logo & Bản quyền */}
         <div className="flex flex-col items-center md:items-start gap-3">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
+            <div className="w-8 h-8 rounded-lg bg-linear-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
               S
             </div>
             <span className="font-bold text-slate-900 dark:text-white tracking-tight">
