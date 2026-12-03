@@ -1,20 +1,32 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useUser, SignUpButton } from "@clerk/nextjs";
 import { Sparkles, X, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 const DISMISS_KEY = "st_promo_banner_dismissed_v1";
+const DISMISS_EVENT = "st-promo-banner-dismissed";
+
+const subscribeToDismissal = (onStoreChange: () => void) => {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(DISMISS_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(DISMISS_EVENT, onStoreChange);
+  };
+};
+
+const getDismissedSnapshot = () => localStorage.getItem(DISMISS_KEY) === "true";
+const getServerDismissedSnapshot = () => true;
 
 export function PromoBanner() {
   const { user, isLoaded } = useUser();
-  const [dismissed, setDismissed] = useState(true);
-
-  useEffect(() => {
-    const isDismissed = localStorage.getItem(DISMISS_KEY) === "true";
-    setDismissed(isDismissed);
-  }, []);
+  const dismissed = useSyncExternalStore(
+    subscribeToDismissal,
+    getDismissedSnapshot,
+    getServerDismissedSnapshot
+  );
 
   // Tự động kích hoạt gói Pro 1 tháng cho tài khoản mới chưa từng nhận ưu đãi
   useEffect(() => {
@@ -50,7 +62,7 @@ export function PromoBanner() {
 
   const handleDismiss = () => {
     localStorage.setItem(DISMISS_KEY, "true");
-    setDismissed(true);
+    window.dispatchEvent(new Event(DISMISS_EVENT));
   };
 
   return (

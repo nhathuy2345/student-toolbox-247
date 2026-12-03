@@ -74,13 +74,10 @@ export default function FlashcardGenerator() {
     return cards.filter((c) => c.mastered).length;
   }, [cards]);
 
-  // Giữ currentIndex hợp lệ khi lọc thẻ chưa thuộc
-  useEffect(() => {
-    if (activeCards.length > 0 && currentIndex >= activeCards.length) {
-      setCurrentIndex(0);
-      setIsFlipped(false);
-    }
-  }, [activeCards.length, currentIndex]);
+  if (activeCards.length > 0 && currentIndex >= activeCards.length) {
+    setCurrentIndex(0);
+    setIsFlipped(false);
+  }
 
   const handleGenerate = useCallback(async () => {
     if (!text.trim() || isLoading) return;

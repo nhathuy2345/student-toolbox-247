@@ -66,7 +66,6 @@ function AdminDashboardContent() {
   };
 
   const loadData = useCallback(async () => {
-    setIsLoading(true);
     try {
       const [cfgRes, usrRes] = await Promise.all([
         fetch("/api/admin/config"),
@@ -85,6 +84,11 @@ function AdminDashboardContent() {
       setIsLoading(false);
     }
   }, []);
+
+  const refreshData = async () => {
+    setIsLoading(true);
+    await loadData();
+  };
 
   useEffect(() => {
     loadData();
@@ -139,7 +143,7 @@ function AdminDashboardContent() {
       });
       if (res.ok) {
         showToast("Đã hủy gói khách hàng về Free");
-        await loadData();
+        await refreshData();
       }
     } finally {
       setSavingId(null);
@@ -156,7 +160,7 @@ function AdminDashboardContent() {
       });
       if (res.ok) {
         showToast(`Đã gia hạn thêm ${days} ngày`);
-        await loadData();
+        await refreshData();
       }
     } finally {
       setSavingId(null);
@@ -184,7 +188,7 @@ function AdminDashboardContent() {
               <MessageSquareHeart size={14} /> Xem Góp ý
             </Link>
             <button
-              onClick={loadData}
+              onClick={refreshData}
               disabled={isLoading}
               className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5"
             >

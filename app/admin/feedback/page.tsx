@@ -27,22 +27,37 @@ function AdminFeedbackContent() {
   const [error, setError] = useState("");
 
   const fetchFeedbacks = useCallback(async () => {
-    setIsLoading(true);
-    setError("");
-    try {
-      const res = await fetch("/api/feedback");
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Không thể tải danh sách góp ý");
-      setFeedbacks(data.feedbacks || []);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Lỗi tải dữ liệu");
-    } finally {
-      setIsLoading(false);
-    }
+    const res = await fetch("/api/feedback");
+    const data: { error?: string; feedbacks?: FeedbackItem[] } = await res.json();
+    if (!res.ok) throw new Error(data.error || "Không thể tải danh sách góp ý");
+    return data.feedbacks || [];
   }, []);
 
+  const refreshFeedbacks = () => {
+    setIsLoading(true);
+    setError("");
+    fetchFeedbacks()
+      .then(setFeedbacks)
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Lỗi tải dữ liệu"))
+      .finally(() => setIsLoading(false));
+  };
+
   useEffect(() => {
-    fetchFeedbacks();
+    let cancelled = false;
+    fetchFeedbacks()
+      .then((data) => {
+        if (!cancelled) setFeedbacks(data);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Lỗi tải dữ liệu");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [fetchFeedbacks]);
 
   return (
@@ -59,7 +74,7 @@ function AdminFeedbackContent() {
           </div>
 
           <button
-            onClick={fetchFeedbacks}
+            onClick={refreshFeedbacks}
             disabled={isLoading}
             className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5"
           >
