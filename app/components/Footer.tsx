@@ -1,13 +1,39 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, Scale, Mail } from "lucide-react";
+import { ShieldCheck, Scale, Mail, Star, Send, CheckCircle2, MessageSquareHeart } from "lucide-react";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const [rating, setRating] = useState<number>(5);
+  const [hoverRating, setHoverRating] = useState<number>(0);
+  const [feedback, setFeedback] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if ((!feedback.trim() && rating === 0) || isSending) return;
+    setIsSending(true);
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating, feedback }),
+      });
+      if (res.ok) {
+        setSubmitted(true);
+        setFeedback("");
+      }
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <footer className="w-full border-t border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-[#09090b] mt-auto">
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-12 flex flex-col md:flex-row justify-between items-center gap-8">
-        
+      <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
         {/* Cột trái: Logo & Bản quyền */}
         <div className="flex flex-col items-center md:items-start gap-3">
           <Link href="/" className="flex items-center gap-2">
@@ -18,10 +44,80 @@ export function Footer() {
               Student Toolbox <span className="text-blue-600 dark:text-blue-500">247</span>
             </span>
           </Link>
-          <p className="text-sm text-slate-500 dark:text-slate-400 text-center md:text-left">
+          <p className="text-sm text-slate-500 dark:text-slate-400 text-center md:text-left leading-relaxed">
             Nền tảng hỗ trợ học tập toàn diện cho sinh viên.
-            <br className="hidden md:block" /> © {currentYear} Bản quyền được bảo lưu.
+            <br />© {currentYear} Bản quyền được bảo lưu.
           </p>
+        </div>
+
+        {/* Cột giữa: Góp ý & Đánh giá */}
+        <div className="w-full bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+          {submitted ? (
+            <div className="py-4 flex flex-col items-center text-center gap-2">
+              <CheckCircle2 size={28} className="text-emerald-500" />
+              <p className="text-sm font-bold text-slate-800 dark:text-white">
+                Cảm ơn bạn đã đánh giá {rating}★!
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Góp ý của bạn giúp chúng mình cải thiện tốt hơn mỗi ngày.
+              </p>
+              <button
+                onClick={() => setSubmitted(false)}
+                className="mt-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                Gửi thêm góp ý khác
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <MessageSquareHeart size={15} className="text-rose-500" /> Góp ý & Đánh giá
+                </span>
+                <div className="flex items-center gap-0.5">
+                  {[1, 2, 3, 4, 5].map((star) => {
+                    const active = star <= (hoverRating || rating);
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setRating(star)}
+                        onMouseEnter={() => setHoverRating(star)}
+                        onMouseLeave={() => setHoverRating(0)}
+                        className="p-0.5 transition-transform hover:scale-110"
+                        aria-label={`Đánh giá ${star} sao`}
+                      >
+                        <Star
+                          size={15}
+                          className={
+                            active
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-slate-300 dark:text-slate-600"
+                          }
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={feedback}
+                  onChange={(e) => setFeedback(e.target.value)}
+                  placeholder="Bạn thấy trang web thế nào?..."
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center gap-1 shrink-0 shadow-sm"
+                >
+                  <Send size={13} /> Gửi
+                </button>
+              </div>
+            </form>
+          )}
         </div>
 
         {/* Cột phải: Các liên kết */}
@@ -38,7 +134,6 @@ export function Footer() {
             </Link>
           </div>
 
-          {/* Social Links (Dùng SVG trực tiếp để không bao giờ bị lỗi thư viện) */}
           <div className="flex items-center gap-3">
             <a href="https://github.com" target="_blank" rel="noreferrer" className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors" title="Github">
               <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
@@ -52,7 +147,6 @@ export function Footer() {
             </a>
           </div>
         </div>
-
       </div>
     </footer>
   );

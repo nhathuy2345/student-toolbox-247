@@ -3,7 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from '@clerk/nextjs';
 // 1. Import Footer vừa tạo
-import { Footer } from "./components/Footer"; 
+import { Footer } from "./components/Footer";
+import { PromoBanner } from "./components/PromoBanner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           
           {/* 4. Gọi Footer ở đây */}
           <Footer />
+          <PromoBanner />
           
         </body>
       </html>

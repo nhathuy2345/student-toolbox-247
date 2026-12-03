@@ -154,7 +154,11 @@ export default function PricingPage() {
     ? ((user?.publicMetadata?.plan as string) || "free")
     : "free";
   const startDate = user?.publicMetadata?.startDate as string | undefined;
-  const endDate = user?.publicMetadata?.endDate as string | undefined;
+  const endDate =
+    (user?.publicMetadata?.endDate as string | undefined) ||
+    (user?.publicMetadata?.proTrialExpiresAt
+      ? new Date(user.publicMetadata.proTrialExpiresAt as number).toISOString()
+      : undefined);
 
   const activePlan = plans.find((p) => p.id === currentPlanId) || plans[0];
   const ActiveIcon = activePlan.icon;

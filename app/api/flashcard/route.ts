@@ -16,24 +16,35 @@ export async function POST(req: Request) {
     const rateLimitResult = await checkRateLimit("aiTools", limit);
     if (!rateLimitResult.success) return NextResponse.json({ error: rateLimitResult.error }, { status: 429 });
 
-    const { text } = await req.json();
+    const { text, count = 10, style = "qa" } = await req.json();
 
     if (!text || text.trim().length < 20) {
-      return NextResponse.json({ error: "Văn bản quá ngắn để tạo flashcard." }, { status: 400 });
+      return NextResponse.json({ error: "Văn bản quá ngắn để tạo flashcard (tối thiểu 20 ký tự)." }, { status: 400 });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return NextResponse.json({ error: "Chưa cấu hình API Key." }, { status: 500 });
 
+    const safeCount = Math.min(Math.max(Number(count) || 10, 3), 25);
+
+    const styleInstructions: Record<string, string> = {
+      qa: "Mặt trước (front) là câu hỏi ôn tập súc tích, mặt sau (back) là câu trả lời chính xác, dễ nhớ.",
+      vocab: "Mặt trước (front) là từ vựng hoặc thuật ngữ, mặt sau (back) là nghĩa tiếng Việt, phiên âm/loại từ (nếu có) và 1 ví dụ ngắn.",
+      concept: "Mặt trước (front) là tên khái niệm/định lý/sự kiện, mặt sau (back) là định nghĩa cốt lõi và ý nghĩa/ứng dụng.",
+    };
+
+    const selectedStyleRule = styleInstructions[style] || styleInstructions.qa;
+
     const prompt = `Bạn là một chuyên gia thiết kế bài giảng. Hãy đọc đoạn văn bản sau và tạo ra danh sách các Flashcard (Thẻ ghi nhớ) để ôn tập.
     Yêu cầu bắt buộc:
     1. Trích xuất các khái niệm, sự kiện, hoặc từ vựng quan trọng nhất.
-    2. Trả về ĐÚNG định dạng JSON là một mảng các object, KHÔNG kèm bất kỳ văn bản giải thích nào khác.
-    3. Định dạng mẫu:
+    2. ${selectedStyleRule}
+    3. Trả về ĐÚNG định dạng JSON là một mảng các object, KHÔNG kèm bất kỳ văn bản giải thích nào khác.
+    4. Định dạng mẫu:
     [
-      { "front": "Câu hỏi hoặc Khái niệm", "back": "Câu trả lời hoặc Định nghĩa chi tiết" }
+      { "front": "Mặt trước thẻ", "back": "Mặt sau thẻ" }
     ]
-    Lưu ý: Tạo tối đa 15 thẻ. Nội dung bằng tiếng Việt (trừ khi văn bản gốc là tiếng Anh).
+    Lưu ý: Tạo khoảng ${safeCount} thẻ (tối đa ${safeCount} thẻ). Nội dung bằng tiếng Việt (trừ khi văn bản gốc là tiếng Anh hoặc từ vựng ngoại ngữ).
     
     Đoạn văn bản:
     """

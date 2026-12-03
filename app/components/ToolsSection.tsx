@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -190,8 +190,26 @@ const tools = [
 export function ToolsSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<Category>("all");
+  const [disabledHrefs, setDisabledHrefs] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    fetch("/api/admin/config")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.tools) {
+          const disabled = new Set<string>(
+            data.tools
+              .filter((t: { href: string; enabled: boolean }) => !t.enabled)
+              .map((t: { href: string }) => t.href)
+          );
+          setDisabledHrefs(disabled);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const filteredTools = tools.filter((tool) => {
+    if (disabledHrefs.has(tool.href)) return false;
     const matchesCategory =
       selectedCategory === "all" || tool.category === selectedCategory;
     const matchesSearch =
