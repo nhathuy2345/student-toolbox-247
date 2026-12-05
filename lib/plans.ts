@@ -1,4 +1,4 @@
-export type PlanType = "free" | "pro" | "premium";
+export type PlanType = "free" | "pro" | "premium" | "lifetime";
 
 export const PLANS = {
   free: {
@@ -20,13 +20,22 @@ export const PLANS = {
     features: ["100 lượt dùng AI/ngày", "100 lượt tạo CV bằng AI / ngày", "Không giới hạn dung lượng PDF", "Tạo Flashcard không giới hạn", "Hỗ trợ ưu tiên"]
   },
   premium: {
-    name: "Gói Premium (Không giới hạn)",
+    name: "Gói Premium",
     price: "99.000đ/tháng",
     limits: {
-      aiTools: 99999, // Coi như vô hạn
+      aiTools: 500,
+      plagiarism: 100,
+    },
+    features: ["500 lượt dùng AI/ngày", "100 lượt kiểm tra đạo văn/ngày", "500 lượt tạo CV bằng AI / ngày", "Xử lý văn bản siêu dài", "Hỗ trợ 24/7"]
+  },
+  lifetime: {
+    name: "Gói Vĩnh Viễn (Lifetime)",
+    price: "199.000đ",
+    limits: {
+      aiTools: 99999,
       plagiarism: 99999,
     },
-    features: ["Không giới hạn mọi công cụ", "Không giới hạn lượt tạo CV bằng AI", "Xử lý văn bản siêu dài", "API Key riêng để tích hợp", "Hỗ trợ 24/7"]
+    features: ["Trả 1 lần dùng mãi mãi", "Không giới hạn mọi công cụ AI & Viết lách", "Không giới hạn lượt tạo CV & kiểm tra đạo văn", "Cập nhật tính năng mới trọn đời", "Hỗ trợ ưu tiên 24/7"]
   }
 };
 

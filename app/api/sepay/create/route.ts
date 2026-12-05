@@ -7,9 +7,10 @@ const redis = new Redis({
   token: process.env.UPSTASH_REDIS_REST_TOKEN!,
 });
 
-const PLAN_PRICES: Record<"pro" | "premium", number> = {
+const PLAN_PRICES: Record<"pro" | "premium" | "lifetime", number> = {
   pro: 30000,
   premium: 99000,
+  lifetime: 199000,
 };
 
 export async function POST(req: Request) {
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
     }
 
     const { planId } = (await req.json()) as { planId?: string };
-    if (planId !== "pro" && planId !== "premium") {
+    if (planId !== "pro" && planId !== "premium" && planId !== "lifetime") {
       return NextResponse.json({ error: "Gói dịch vụ không hợp lệ." }, { status: 400 });
     }
 

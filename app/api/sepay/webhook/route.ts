@@ -9,7 +9,7 @@ const redis = new Redis({
 
 type OrderData = {
   userId: string;
-  planId: "pro" | "premium";
+  planId: "pro" | "premium" | "lifetime";
   amount: number;
   status: "pending" | "paid";
   createdAt: string;

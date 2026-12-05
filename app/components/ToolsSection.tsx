@@ -19,6 +19,7 @@ import {
   Network,
   Languages,
   FileStack,
+  Wand2,
 } from "lucide-react";
 
 type Category = "all" | "writing" | "study" | "document" | "utility";
@@ -184,6 +185,15 @@ const tools = [
     color: "text-blue-600",
     bg: "bg-blue-600/10",
     border: "group-hover:border-blue-600/50",
+  },
+  { 
+    name: "Trợ lý Viết lách", 
+    desc: "Viết lại câu, sửa lỗi và chuyển văn phong học thuật.", 
+    icon: Wand2, 
+    href: "/viet-lach", 
+    color: "text-indigo-500", 
+    bg: "bg-indigo-500/10",
+    border: "group-hover:border-indigo-500/50"
   },
 ];
 

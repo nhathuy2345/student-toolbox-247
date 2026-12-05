@@ -12,7 +12,7 @@ export interface ToolConfig {
 }
 
 export interface PlanConfig {
-  id: "free" | "pro" | "premium";
+  id: "free" | "pro" | "premium" | "lifetime";
   name: string;
   price: string;
   description: string;
@@ -36,6 +36,7 @@ export const DEFAULT_ADMIN_CONFIG: AdminConfig = {
     { id: "free", name: "Free", price: "0đ", description: "Trải nghiệm các công cụ cơ bản mỗi ngày." },
     { id: "pro", name: "Pro", price: "49.000đ/tháng", description: "Mở khóa giới hạn cao hơn cho học tập & làm việc." },
     { id: "premium", name: "Premium", price: "99.000đ/tháng", description: "Sức mạnh tối đa, không giới hạn mọi tính năng." },
+    { id: "lifetime", name: "Vĩnh Viễn", price: "199.000đ", description: "Thanh toán 1 lần, sử dụng không giới hạn trọn đời." },
   ],
 };
 

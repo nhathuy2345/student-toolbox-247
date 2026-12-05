@@ -61,19 +61,38 @@ const plans = [
     id: "premium",
     name: "Premium",
     price: "99.000",
-    description: "Sức mạnh tối đa, không giới hạn mọi tính năng.",
+    description: "Giới hạn cực cao mỗi ngày cho học tập & công việc chuyên sâu.",
     icon: Crown,
     color: "text-amber-500",
     bg: "bg-amber-50 dark:bg-amber-500/10",
     features: [
-      "Không giới hạn mọi công cụ AI",
-      "Không giới hạn lượt tạo CV bằng AI",
-      "Không giới hạn kiểm tra đạo văn",
+      "500 lượt dùng mọi công cụ AI/ngày",
+      "500 lượt tạo CV bằng AI/ngày",
+      "100 lượt kiểm tra đạo văn/ngày",
       "Xử lý văn bản siêu dài",
       "Hỗ trợ 24/7",
     ],
     buttonText: "Mua gói Premium",
     buttonStyle: "bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:scale-105",
+  },
+  {
+    id: "lifetime",
+    name: "Vĩnh Viễn",
+    price: "199.000",
+    period: "đ / trọn đời",
+    description: "Thanh toán 1 lần duy nhất, sử dụng không giới hạn mãi mãi.",
+    icon: Crown,
+    color: "text-emerald-500",
+    bg: "bg-emerald-50 dark:bg-emerald-500/10",
+    features: [
+      "Trả 1 lần dùng mãi mãi",
+      "Không giới hạn mọi công cụ AI & Viết lách",
+      "Không giới hạn lượt tạo CV & kiểm tra đạo văn",
+      "Cập nhật tính năng mới trọn đời",
+      "Hỗ trợ ưu tiên 24/7",
+    ],
+    buttonText: "Mua gói Vĩnh Viễn",
+    buttonStyle: "bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:opacity-90 hover:scale-105 shadow-lg shadow-emerald-500/25",
   },
 ];
 
@@ -90,7 +109,7 @@ export default function PricingPage() {
   const [creatingOrder, setCreatingOrder] = useState<string | null>(null);
   const [paymentOrder, setPaymentOrder] = useState<{
     orderCode: string;
-    planId: "pro" | "premium";
+    planId: "pro" | "premium" | "lifetime";
     amount: number;
     bankCode: string;
     accountNumber: string;
@@ -122,7 +141,7 @@ export default function PricingPage() {
     return () => clearInterval(interval);
   }, [paymentOrder, paymentStatus, user]);
 
-  const handleBuyPlan = async (planId: "pro" | "premium") => {
+  const handleBuyPlan = async (planId: "pro" | "premium" | "lifetime") => {
     setCreatingOrder(planId);
     try {
       const res = await fetch("/api/sepay/create", {
@@ -178,9 +197,9 @@ export default function PricingPage() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 md:px-6 pt-16">
-        {/* KHUNG HIỂN THỊ GÓI PRO / PREMIUM ĐANG SỬ DỤNG */}
-        {isLoaded && currentPlanId !== "free" && (
-          <div className="max-w-3xl mx-auto mb-14 bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 border border-blue-500/30 shadow-xl shadow-blue-500/5">
+        {/* KHUNG HIỂN THỊ GÓI ĐANG SỞ HỮU */}
+        {isLoaded && (
+          <div className="max-w-3xl mx-auto mb-14 bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 border border-emerald-500/30 shadow-xl shadow-emerald-500/5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-4">
                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${activePlan.bg} ${activePlan.color}`}>
@@ -246,22 +265,31 @@ export default function PricingPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-center">
           {plans.map((plan) => {
             const Icon = plan.icon;
             const isCurrent = plan.id === currentPlanId;
-            const isDowngrade = currentPlanId === "premium" && plan.id !== "premium" || currentPlanId === "pro" && plan.id === "free";
+            const isDowngrade =
+              (currentPlanId === "lifetime" && plan.id !== "lifetime") ||
+              (currentPlanId === "premium" && (plan.id === "free" || plan.id === "pro")) ||
+              (currentPlanId === "pro" && plan.id === "free");
 
             return (
               <div 
                 key={plan.id}
                 className={`relative bg-white dark:bg-slate-900 rounded-3xl p-8 border transition-all duration-300 ${
-                  plan.popular 
-                    ? "border-blue-500 shadow-2xl shadow-blue-500/10 scale-105 z-10" 
-                    : "border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-lg"
+                  isCurrent
+                    ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-2xl shadow-emerald-500/10"
+                    : plan.popular 
+                      ? "border-blue-500 shadow-2xl shadow-blue-500/10 scale-105 z-10" 
+                      : "border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-lg"
                 }`}
               >
-                {plan.popular && (
+                {isCurrent ? (
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-emerald-500 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">
+                    Đang sở hữu
+                  </div>
+                ) : plan.popular && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-linear-to-r from-blue-600 to-purple-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">
                     Phổ biến nhất
                   </div>
@@ -276,7 +304,7 @@ export default function PricingPage() {
 
                 <div className="flex items-end gap-1 mb-8">
                   <span className="text-4xl font-extrabold text-slate-900 dark:text-white">{plan.price}</span>
-                  <span className="text-slate-500 font-medium mb-1">đ / tháng</span>
+                  <span className="text-slate-500 font-medium mb-1">{"period" in plan && plan.period ? plan.period : "đ / tháng"}</span>
                 </div>
 
                 <button 
@@ -287,7 +315,7 @@ export default function PricingPage() {
                       : plan.buttonStyle
                   }`}
                   onClick={() => {
-                    if (plan.id === "pro" || plan.id === "premium") {
+                    if (plan.id === "pro" || plan.id === "premium" || plan.id === "lifetime") {
                       handleBuyPlan(plan.id);
                     }
                   }}
