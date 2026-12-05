@@ -14,6 +14,19 @@ export function UpgradeOrBadge() {
 
   const plan = (user?.publicMetadata?.plan as string) || "free";
 
+  if (plan === "lifetime") {
+    return (
+      <Link
+        href="/nang-cap"
+        title="Gói Vĩnh Viễn đang hoạt động"
+        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-extrabold tracking-wide shadow-sm"
+      >
+        <Crown size={15} />
+        <span>VĨNH VIỄN</span>
+      </Link>
+    );
+  }
+
   if (plan === "premium") {
     return (
       <Link

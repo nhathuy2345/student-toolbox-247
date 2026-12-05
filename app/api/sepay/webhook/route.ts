@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       publicMetadata: {
         plan: order.planId,
         startDate: now.toISOString(),
-        endDate: endDate.toISOString(),
+        endDate: order.planId === "lifetime" ? null : endDate.toISOString(),
       },
     });
 

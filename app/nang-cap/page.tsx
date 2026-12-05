@@ -232,7 +232,7 @@ export default function PricingPage() {
                   <Calendar size={15} className="text-amber-500" />
                   <span>
                     Hạn sử dụng:{" "}
-                    <strong>{formatDate(endDate) || "Không giới hạn"}</strong>
+                    <strong>{currentPlanId === "lifetime" ? "Vĩnh viễn" : formatDate(endDate) || "Không giới hạn"}</strong>
                   </span>
                 </div>
               </div>
