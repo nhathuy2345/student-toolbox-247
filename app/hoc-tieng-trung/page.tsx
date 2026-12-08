@@ -185,26 +185,23 @@ export default function HocTiengTrungPage() {
 
   // --- Tab 3: Listening & Quick Quiz ---
   const [quizIndex, setQuizIndex] = useState(0);
-  const [quizOptions, setQuizOptions] = useState<ChineseWord[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [totalAnswered, setTotalAnswered] = useState(0);
 
-  const generateQuizQuestion = useCallback((idx: number) => {
-    const target = CHINESE_WORDS[idx % CHINESE_WORDS.length];
-    const others = CHINESE_WORDS.filter((w) => w.id !== target.id)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
-    const options = [target, ...others].sort(() => Math.random() - 0.5);
-    setQuizOptions(options);
-    setSelectedAnswer(null);
-  }, []);
-
-  useEffect(() => {
-    generateQuizQuestion(quizIndex);
-  }, [quizIndex, generateQuizQuestion]);
-
   const currentQuizWord = CHINESE_WORDS[quizIndex % CHINESE_WORDS.length];
+  const quizOptions = (() => {
+    const others: ChineseWord[] = [];
+    for (let offset = 1; offset < CHINESE_WORDS.length && others.length < 3; offset++) {
+      const candidate = CHINESE_WORDS[(quizIndex + offset * 3) % CHINESE_WORDS.length];
+      if (candidate.id !== currentQuizWord.id && !others.some((o) => o.id === candidate.id)) {
+        others.push(candidate);
+      }
+    }
+    const combined = [currentQuizWord, ...others];
+    const shift = quizIndex % combined.length;
+    return [...combined.slice(shift), ...combined.slice(0, shift)];
+  })();
 
   const handleSelectQuizOption = (optionId: string) => {
     if (selectedAnswer !== null) return;
@@ -217,6 +214,7 @@ export default function HocTiengTrungPage() {
 
   const handleNextQuiz = () => {
     setQuizIndex((prev) => (prev + 1) % CHINESE_WORDS.length);
+    setSelectedAnswer(null);
   };
 
   // --- Tab 4: HSK Mock Exam (60 phút) ---
