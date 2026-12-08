@@ -25,7 +25,7 @@ import {
 type Category = "all" | "writing" | "study" | "document" | "utility";
 
 const categories: { id: Category; label: string }[] = [
-  { id: "all", label: "Tất cả (12)" },
+  { id: "all", label: "Tất cả (13)" },
   { id: "writing", label: "Viết lách & AI" },
   { id: "study", label: "Ôn tập & Thi cử" },
   { id: "document", label: "Tài liệu & PDF" },
@@ -74,6 +74,17 @@ const tools = [
     color: "text-amber-500",
     bg: "bg-amber-500/10",
     border: "group-hover:border-amber-500/50",
+  },
+  {
+    name: "Học Tiếng Trung",
+    desc: "Tra từ & phân tích chữ Hán, luyện viết ô Mễ và luyện nghe Quiz.",
+    icon: Languages,
+    href: "/hoc-tieng-trung",
+    category: "study",
+    badge: "Mới",
+    color: "text-rose-500",
+    bg: "bg-rose-500/10",
+    border: "group-hover:border-rose-500/50",
   },
   {
     name: "Tạo Flashcard Tự động",
