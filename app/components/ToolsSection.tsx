@@ -27,14 +27,6 @@ import {
 
 type Category = "all" | "writing" | "study" | "document" | "utility";
 
-const categories: { id: Category; label: string }[] = [
-  { id: "all", label: "Tất cả (16)" },
-  { id: "writing", label: "Viết lách & AI" },
-  { id: "study", label: "Ôn tập & Thi cử" },
-  { id: "document", label: "Tài liệu & PDF" },
-  { id: "utility", label: "Quản lý & Tính điểm" },
-];
-
 const tools = [
   {
     name: "Giải thích Code & Sửa lỗi",
@@ -242,6 +234,14 @@ const tools = [
     bg: "bg-indigo-500/10",
     border: "group-hover:border-indigo-500/50"
   },
+];
+
+const categories: { id: Category; label: string }[] = [
+  { id: "all", label: `Tất cả (${tools.length})` },
+  { id: "writing", label: "Viết lách & AI" },
+  { id: "study", label: "Ôn tập & Thi cử" },
+  { id: "document", label: "Tài liệu & PDF" },
+  { id: "utility", label: "Quản lý & Tính điểm" },
 ];
 
 export function ToolsSection() {
