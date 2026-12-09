@@ -6,11 +6,12 @@ import { getLimit, PlanType } from "@/lib/plans";
 export async function POST(req: Request) {
   try {
     const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Vui lòng đăng nhập." }, { status: 401 });
-
-    const client = await clerkClient();
-    const user = await client.users.getUser(userId);
-    const userPlan = (user.publicMetadata?.plan as PlanType) || "free";
+    let userPlan: PlanType = "free";
+    if (userId) {
+      const client = await clerkClient();
+      const user = await client.users.getUser(userId);
+      userPlan = (user.publicMetadata?.plan as PlanType) || "free";
+    }
 
     const limit = getLimit(userPlan, "aiTools");
     const rateLimitResult = await checkRateLimit("aiTools", limit);

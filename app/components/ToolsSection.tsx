@@ -20,12 +20,15 @@ import {
   Languages,
   FileStack,
   Wand2,
+  Bug,
+  Video,
+  Camera,
 } from "lucide-react";
 
 type Category = "all" | "writing" | "study" | "document" | "utility";
 
 const categories: { id: Category; label: string }[] = [
-  { id: "all", label: "Tất cả (13)" },
+  { id: "all", label: "Tất cả (16)" },
   { id: "writing", label: "Viết lách & AI" },
   { id: "study", label: "Ôn tập & Thi cử" },
   { id: "document", label: "Tài liệu & PDF" },
@@ -33,6 +36,39 @@ const categories: { id: Category; label: string }[] = [
 ];
 
 const tools = [
+  {
+    name: "Giải thích Code & Sửa lỗi",
+    desc: "Dán code lỗi kèm log compiler, AI chỉ ra dòng lỗi và sửa giúp bạn.",
+    icon: Bug,
+    href: "/sua-code",
+    category: "study",
+    badge: "Mới",
+    color: "text-rose-500",
+    bg: "bg-rose-500/10",
+    border: "group-hover:border-rose-500/50",
+  },
+  {
+    name: "Tóm tắt Video YouTube",
+    desc: "Tự động lấy transcript, chia mốc thời gian và tạo quiz ôn tập.",
+    icon: Video,
+    href: "/tom-tat-youtube",
+    category: "study",
+    badge: "Mới",
+    color: "text-red-500",
+    bg: "bg-red-500/10",
+    border: "group-hover:border-red-500/50",
+  },
+  {
+    name: "Ảnh bảng / Slide → Ghi chú",
+    desc: "Bóc tách chữ từ ảnh chụp bảng/slide thành Markdown & giải thích công thức.",
+    icon: Camera,
+    href: "/ocr-ghi-chu",
+    category: "document",
+    badge: "Mới",
+    color: "text-violet-500",
+    bg: "bg-violet-500/10",
+    border: "group-hover:border-violet-500/50",
+  },
   {
     name: "Kiểm tra Đạo văn",
     desc: "So khớp văn bản với hàng ngàn nguồn trên Internet.",

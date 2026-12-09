@@ -7,11 +7,12 @@ export async function POST(req: Request) {
   try {
     // 1. KIỂM TRA ĐĂNG NHẬP VÀ GIỚI HẠN
     const { userId } = await auth();
-    if (!userId) return NextResponse.json({ error: "Vui lòng đăng nhập để sử dụng." }, { status: 401 });
-
-    const client = await clerkClient();
-    const user = await client.users.getUser(userId);
-    const userPlan = (user.publicMetadata?.plan as PlanType) || "free";
+    let userPlan: PlanType = "free";
+    if (userId) {
+      const client = await clerkClient();
+      const user = await client.users.getUser(userId);
+      userPlan = (user.publicMetadata?.plan as PlanType) || "free";
+    }
 
     const limit = getLimit(userPlan, "aiTools");
     const rateLimitResult = await checkRateLimit("aiTools", limit);
