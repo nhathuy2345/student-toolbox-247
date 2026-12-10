@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { useUser } from "@clerk/nextjs";
 import {
   Sparkles,
@@ -20,6 +20,20 @@ import Link from "next/link";
 
 const SNOOZE_KEY = "st_promo_snooze_until_v1";
 const SNOOZE_DURATION_MS = 15 * 60 * 1000; // 15 phút
+
+function subscribeToStorage(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+
+function isSnoozed() {
+  try {
+    const snoozeUntil = Number(localStorage.getItem(SNOOZE_KEY) || "0");
+    return Date.now() < snoozeUntil;
+  } catch {
+    return false;
+  }
+}
 
 const SLIDES = [
   {
@@ -81,30 +95,20 @@ const PLAN_HIGHLIGHTS = [
 
 export function PromoBanner() {
   const { user, isLoaded } = useUser();
-  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
-
-  useEffect(() => {
-    if (!isLoaded) return;
-
-    const plan = (user?.publicMetadata?.plan as string) || "free";
-    if (plan === "pro" || plan === "premium") {
-      setVisible(false);
-      return;
-    }
-
-    try {
-      const snoozeUntil = Number(localStorage.getItem(SNOOZE_KEY) || "0");
-      if (Date.now() < snoozeUntil) {
-        setVisible(false);
-        return;
-      }
-    } catch {
-      // Bỏ qua nếu không đọc được localStorage
-    }
-
-    setVisible(true);
-  }, [isLoaded, user]);
+  const snoozed = useSyncExternalStore(
+    subscribeToStorage,
+    isSnoozed,
+    () => false,
+  );
+  const plan = (user?.publicMetadata?.plan as string) || "free";
+  const visible =
+    isLoaded &&
+    plan !== "pro" &&
+    plan !== "premium" &&
+    !snoozed &&
+    !dismissed;
 
   useEffect(() => {
     if (!visible) return;
@@ -114,13 +118,10 @@ export function PromoBanner() {
     return () => clearInterval(timer);
   }, [visible]);
 
-  if (!isLoaded || !visible) return null;
-
-  const plan = (user?.publicMetadata?.plan as string) || "free";
-  if (plan === "pro" || plan === "premium") return null;
+  if (!visible) return null;
 
   const handleClose = () => {
-    setVisible(false);
+    setDismissed(true);
   };
 
   const handleSnooze15m = () => {
@@ -129,7 +130,7 @@ export function PromoBanner() {
     } catch {
       // Bỏ qua nếu không ghi được localStorage
     }
-    setVisible(false);
+    setDismissed(true);
   };
 
   const currentSlide = SLIDES[slideIndex];
