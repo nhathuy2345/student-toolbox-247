@@ -1,17 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { Redis } from "@upstash/redis";
+import { OrderData, PLAN_PRICES, saveOrder, SepayPlanId } from "@/lib/sepay";
 
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL!,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-});
-
-const PLAN_PRICES: Record<"pro" | "premium" | "lifetime", number> = {
-  pro: 30000,
-  premium: 99000,
-  lifetime: 199000,
-};
+const ORDER_PAYMENT_WINDOW_MS = 30 * 60 * 1000; // 30 minutes
 
 export async function POST(req: Request) {
   try {
@@ -25,41 +16,57 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Gói dịch vụ không hợp lệ." }, { status: 400 });
     }
 
-    const bankCode = process.env.NEXT_PUBLIC_SEPAY_BANK_CODE || "MB";
-    const accountNumber = process.env.NEXT_PUBLIC_SEPAY_ACCOUNT_NUMBER;
-    const accountName = process.env.NEXT_PUBLIC_SEPAY_ACCOUNT_NAME || "STUDENT TOOLBOX";
+    const bankCode = process.env.SEPAY_BANK_CODE || process.env.NEXT_PUBLIC_SEPAY_BANK_CODE || "MB";
+    const accountNumber =
+      process.env.SEPAY_ACCOUNT_NUMBER || process.env.NEXT_PUBLIC_SEPAY_ACCOUNT_NUMBER;
+    const accountName =
+      process.env.SEPAY_ACCOUNT_NAME ||
+      process.env.NEXT_PUBLIC_SEPAY_ACCOUNT_NAME ||
+      "STUDENT TOOLBOX";
 
     if (!accountNumber) {
       return NextResponse.json(
-        { error: "Chưa cấu hình NEXT_PUBLIC_SEPAY_ACCOUNT_NUMBER trong biến môi trường." },
+        { error: "Chưa cấu hình SEPAY_ACCOUNT_NUMBER trong biến môi trường." },
         { status: 500 }
       );
     }
 
-    const amount = PLAN_PRICES[planId];
+    const typedPlanId: SepayPlanId = planId;
+    const amount = PLAN_PRICES[typedPlanId];
     const orderCode = `STBX${Date.now().toString().slice(-6)}${Math.floor(10 + Math.random() * 90)}`;
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + ORDER_PAYMENT_WINDOW_MS);
 
-    await redis.set(
-      `sepay:order:${orderCode}`,
-      JSON.stringify({
-        userId,
-        planId,
-        amount,
-        status: "pending",
-        createdAt: new Date().toISOString(),
-      }),
-      { ex: 1800 } // 30 minutes
-    );
+    const order: OrderData = {
+      orderCode,
+      userId,
+      planId: typedPlanId,
+      amount,
+      status: "pending",
+      createdAt: now.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+      history: [
+        {
+          from: null,
+          to: "pending",
+          at: now.toISOString(),
+          reason: "Order created",
+        },
+      ],
+    };
+
+    await saveOrder(order);
 
     const qrUrl = `https://qr.sepay.vn/img?acc=${encodeURIComponent(accountNumber)}&bank=${encodeURIComponent(bankCode)}&amount=${amount}&des=${encodeURIComponent(orderCode)}&template=compact`;
 
     return NextResponse.json({
       orderCode,
-      planId,
+      planId: typedPlanId,
       amount,
       bankCode,
       accountNumber,
       accountName,
+      expiresAt: order.expiresAt,
       qrUrl,
     });
   } catch (err: unknown) {

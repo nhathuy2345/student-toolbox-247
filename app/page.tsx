@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Sparkles, User } from "lucide-react";
 import { AuthButton } from "./components/AuthButton";
 import { ToolsSection } from "./components/ToolsSection";
 import { UpgradeOrBadge } from "./components/UpgradeOrBadge";
@@ -20,7 +21,13 @@ export default function Home() {
           </div>
 
           {/* NÚT NÂNG CẤP HOẶC BADGE GÓI HIỆN TẠI */}
-          <div className="flex items-center gap-3 md:gap-4">
+          <div className="flex items-center gap-2.5 md:gap-3">
+            <Link
+              href="/tai-khoan"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition"
+            >
+              <User size={14} /> Tài khoản
+            </Link>
             <UpgradeOrBadge />
             <AuthButton />
           </div>

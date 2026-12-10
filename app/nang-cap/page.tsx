@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useUser } from "@clerk/nextjs";
 import {
   ArrowLeft,
@@ -116,7 +117,9 @@ export default function PricingPage() {
     accountName: string;
     qrUrl: string;
   } | null>(null);
-  const [paymentStatus, setPaymentStatus] = useState<"pending" | "paid" | "expired">("pending");
+  const [paymentStatus, setPaymentStatus] = useState<
+    "pending" | "paid" | "failed" | "expired" | "refunded"
+  >("pending");
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   useEffect(() => {
@@ -130,8 +133,8 @@ export default function PricingPage() {
         if (data.status === "paid") {
           setPaymentStatus("paid");
           await user?.reload();
-        } else if (data.status === "expired") {
-          setPaymentStatus("expired");
+        } else if (data.status === "failed" || data.status === "expired" || data.status === "refunded") {
+          setPaymentStatus(data.status);
         }
       } catch {
         // ignore transient polling errors
@@ -396,9 +399,12 @@ export default function PricingPage() {
             ) : (
               <>
                 <div className="bg-slate-50 dark:bg-slate-950 rounded-2xl p-4 flex flex-col items-center border border-slate-100 dark:border-slate-800 mb-4">
-                  <img
+                  <Image
                     src={paymentOrder.qrUrl}
                     alt="QR SePay"
+                    width={224}
+                    height={224}
+                    unoptimized
                     className="w-56 h-56 object-contain rounded-xl bg-white p-2 shadow-xs"
                   />
                   <div className="mt-3 flex items-center gap-2 text-xs font-medium text-blue-600 dark:text-blue-400">
@@ -407,6 +413,10 @@ export default function PricingPage() {
                         <Loader2 size={14} className="animate-spin" />
                         <span>Đang chờ xác nhận chuyển khoản tự động...</span>
                       </>
+                    ) : paymentStatus === "failed" ? (
+                      <span className="text-rose-500">Giao dịch thất bại (số tiền chuyển khoản chưa đủ).</span>
+                    ) : paymentStatus === "refunded" ? (
+                      <span className="text-amber-500">Đơn hàng đã được hoàn tiền.</span>
                     ) : (
                       <span className="text-rose-500">Đơn thanh toán đã hết hạn.</span>
                     )}

@@ -2,21 +2,21 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Wand2, Copy, CheckCircle2, RefreshCw, GraduationCap, MessageSquare } from "lucide-react";
+import { ArrowLeft, Wand2, CheckCircle2, RefreshCw, GraduationCap, MessageSquare } from "lucide-react";
+import { QuotaBanner } from "@/app/components/QuotaBanner";
+import { ExportResultBar } from "@/app/components/ExportResultBar";
 
 export default function WritingAssistant() {
   const [inputText, setInputText] = useState("");
   const [outputText, setOutputText] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [quotaRefresh, setQuotaRefresh] = useState(0);
 
-  // Hàm xử lý văn bản cơ bản (Có thể thay bằng gọi API AI sau này)
   const processText = async (type: "academic" | "paraphrase" | "grammar") => {
     if (!inputText.trim()) return;
-    
+
     setIsProcessing(true);
-    setCopied(false);
     setError(null);
 
     try {
@@ -25,6 +25,7 @@ export default function WritingAssistant() {
       if (!res.ok) {
         setError(data.error || "Đã có lỗi xảy ra. Vui lòng thử lại.");
         setIsProcessing(false);
+        setQuotaRefresh((n) => n + 1);
         return;
       }
     } catch {
@@ -33,60 +34,61 @@ export default function WritingAssistant() {
       return;
     }
 
-    // Giả lập thời gian chờ AI xử lý (1.5 giây)
     setTimeout(() => {
       let result = inputText;
 
       if (type === "grammar") {
-        // 1. Sửa lỗi cơ bản: Xóa khoảng trắng thừa, viết hoa đầu câu
-        result = result
-          .replace(/\s+/g, " ")
-          .trim();
+        result = result.replace(/\s+/g, " ").trim();
         result = result.charAt(0).toUpperCase() + result.slice(1);
         result = result.replace(/([.!?]\s+)([a-z])/g, (match, p1, p2) => p1 + p2.toUpperCase());
-      } 
-      else if (type === "academic") {
-        // 2. Chuyển văn phong học thuật (Mô phỏng từ điển đồng nghĩa)
+      } else if (type === "academic") {
         const academicDict: Record<string, string> = {
-          "rất": "vô cùng",
-          "nhiều": "đa dạng",
+          rất: "vô cùng",
+          nhiều: "đa dạng",
           "cho thấy": "chứng minh rằng",
           "vì vậy": "do đó",
-          "nhưng": "tuy nhiên",
-          "và": "đồng thời",
-          "em": "tác giả",
-          "mình": "tác giả",
-          "tốt": "hiệu quả"
+          nhưng: "tuy nhiên",
+          và: "đồng thời",
+          em: "tác giả",
+          mình: "tác giả",
+          tốt: "hiệu quả",
         };
-        
+
         let academicResult = result;
-        Object.keys(academicDict).forEach(key => {
+        Object.keys(academicDict).forEach((key) => {
           const regex = new RegExp(`\\b${key}\\b`, "gi");
           academicResult = academicResult.replace(regex, academicDict[key]);
         });
         result = academicResult;
-      } 
-      else if (type === "paraphrase") {
-        // 3. Viết lại câu (Mô phỏng)
+      } else if (type === "paraphrase") {
         result = `Theo góc nhìn tổng quan, có thể nhận định rằng: ${result.toLowerCase()}`;
         result = result.charAt(0).toUpperCase() + result.slice(1);
       }
 
       setOutputText(result);
       setIsProcessing(false);
-    }, 1500);
-  };
+      setQuotaRefresh((n) => n + 1);
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(outputText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+      fetch("/api/history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tool: "Viết lách",
+          title:
+            type === "grammar"
+              ? "Sửa lỗi chính tả"
+              : type === "academic"
+              ? "Văn phong Học thuật"
+              : "Paraphrase câu văn",
+          inputPreview: inputText.slice(0, 180),
+          output: result,
+        }),
+      }).catch(() => {});
+    }, 1000);
   };
 
   return (
     <div className="min-h-screen bg-[#fafafa] dark:bg-[#09090b] font-sans selection:bg-indigo-500/30 pb-20">
-      
-      {/* HEADER */}
       <header className="sticky top-0 z-50 border-b border-slate-200/50 dark:border-slate-800/50 bg-white/60 dark:bg-[#09090b]/60 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center gap-4">
           <Link href="/" className="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition">
@@ -98,26 +100,26 @@ export default function WritingAssistant() {
         </div>
       </header>
 
-      {/* MAIN CONTENT */}
       <main className="max-w-6xl mx-auto px-6 pt-8">
-        
+        <QuotaBanner toolType="aiTools" refreshKey={quotaRefresh} rateLimitError={error || undefined} />
+
         {/* THANH CÔNG CỤ */}
         <div className="flex flex-wrap gap-3 mb-6 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <button 
+          <button
             onClick={() => processText("grammar")}
             disabled={isProcessing || !inputText}
             className="flex items-center gap-2 px-4 py-2 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl font-semibold hover:bg-blue-100 transition disabled:opacity-50"
           >
             <CheckCircle2 size={16} /> Sửa lỗi chính tả
           </button>
-          <button 
+          <button
             onClick={() => processText("academic")}
             disabled={isProcessing || !inputText}
             className="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-xl font-semibold hover:bg-indigo-100 transition disabled:opacity-50"
           >
             <GraduationCap size={16} /> Văn phong Học thuật
           </button>
-          <button 
+          <button
             onClick={() => processText("paraphrase")}
             disabled={isProcessing || !inputText}
             className="flex items-center gap-2 px-4 py-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl font-semibold hover:bg-emerald-100 transition disabled:opacity-50"
@@ -135,10 +137,7 @@ export default function WritingAssistant() {
           </div>
         )}
 
-        {/* KHU VỰC 2 CỘT */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          
-          {/* CỘT TRÁI: NHẬP */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-[500px]">
             <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-semibold text-slate-500">
               Văn bản gốc
@@ -151,21 +150,24 @@ export default function WritingAssistant() {
             />
             <div className="px-6 py-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center text-xs text-slate-400">
               <span>{inputText.length} ký tự</span>
-              <button onClick={() => { setInputText(""); setOutputText(""); }} className="hover:text-rose-500 transition">Xóa hết</button>
+              <button
+                onClick={() => {
+                  setInputText("");
+                  setOutputText("");
+                }}
+                className="hover:text-rose-500 transition"
+              >
+                Xóa hết
+              </button>
             </div>
           </div>
 
-          {/* CỘT PHẢI: KẾT QUẢ */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-[500px] relative">
-            <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-semibold text-indigo-500 flex justify-between items-center">
+            <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-semibold text-indigo-500 flex flex-wrap justify-between items-center gap-2">
               <span>Kết quả</span>
-              {outputText && (
-                <button onClick={copyToClipboard} className="flex items-center gap-1 hover:text-indigo-600 transition">
-                  {copied ? <><CheckCircle2 size={14} /> Đã chép</> : <><Copy size={14} /> Sao chép</>}
-                </button>
-              )}
+              <ExportResultBar content={outputText} title="Kết quả Trợ lý Viết lách" filename="viet-lach" />
             </div>
-            
+
             {isProcessing ? (
               <div className="flex-1 flex flex-col items-center justify-center text-indigo-500">
                 <RefreshCw size={32} className="animate-spin mb-4" />
@@ -180,7 +182,6 @@ export default function WritingAssistant() {
               />
             )}
           </div>
-
         </div>
       </main>
     </div>

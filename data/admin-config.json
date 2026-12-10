@@ -1,0 +1,66 @@
+{
+  "tools": [
+    {
+      "id": "mindmap",
+      "name": "Sơ đồ Tư duy AI",
+      "href": "/mindmap",
+      "enabled": true
+    },
+    {
+      "id": "flashcard",
+      "name": "Tạo Flashcard Tự động",
+      "href": "/flashcard",
+      "enabled": true
+    },
+    {
+      "id": "dem-tu",
+      "name": "Đếm từ & Thời gian",
+      "href": "/dem-tu",
+      "enabled": true
+    },
+    {
+      "id": "tom-tat",
+      "name": "Tóm tắt Văn bản AI",
+      "href": "/tom-tat",
+      "enabled": true
+    },
+    {
+      "id": "tao-cv",
+      "name": "Tạo CV Chuẩn ATS",
+      "href": "/tao-cv",
+      "enabled": true
+    },
+    {
+      "id": "dao-van",
+      "name": "Kiểm tra Đạo văn",
+      "href": "/dao-van",
+      "enabled": true
+    }
+  ],
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free",
+      "price": "0đ",
+      "description": "Trải nghiệm các công cụ cơ bản mỗi ngày."
+    },
+    {
+      "id": "pro",
+      "name": "Pro",
+      "price": "49.000đ/tháng",
+      "description": "Mở khóa giới hạn cao hơn cho học tập & làm việc."
+    },
+    {
+      "id": "premium",
+      "name": "Premium",
+      "price": "99.000đ/tháng",
+      "description": "Sức mạnh tối đa, không giới hạn mọi tính năng."
+    },
+    {
+      "id": "lifetime",
+      "name": "Vĩnh Viễn",
+      "price": "199.000đ",
+      "description": "Thanh toán 1 lần, sử dụng không giới hạn trọn đời."
+    }
+  ]
+}

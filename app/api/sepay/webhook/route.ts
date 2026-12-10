@@ -1,75 +1,105 @@
 import { NextResponse } from "next/server";
-import { clerkClient } from "@clerk/nextjs/server";
-import { Redis } from "@upstash/redis";
-
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL!,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-});
-
-type OrderData = {
-  userId: string;
-  planId: "pro" | "premium" | "lifetime";
-  amount: number;
-  status: "pending" | "paid";
-  createdAt: string;
-};
+import { captureApiError } from "@/lib/monitoring";
+import {
+  extractOrderCode,
+  extractTransactionId,
+  logWebhookEvent,
+  processSepayTransaction,
+  SepayWebhookPayload,
+  verifyWebhookAuth,
+  verifyWebhookTimestamp,
+} from "@/lib/sepay";
 
 export async function POST(req: Request) {
+  let rawBody = "";
+  let body: SepayWebhookPayload = {};
+
   try {
-    const expectedKey = process.env.NEXT_PUBLIC_SEPAY_WEBHOOK_API_KEY;
-    if (expectedKey) {
-      const authHeader = req.headers.get("authorization") || "";
-      if (authHeader !== `Apikey ${expectedKey}`) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-      }
+    rawBody = await req.text();
+
+    // 1. Verify webhook signature / API key using server-only env vars (fail-closed)
+    const authCheck = verifyWebhookAuth(req, rawBody);
+    if (!authCheck.valid) {
+      await logWebhookEvent({
+        authValid: false,
+        outcome: `auth_rejected: ${authCheck.reason}`,
+        rawPayload: { rawLength: rawBody.length },
+      });
+      return NextResponse.json(
+        { error: authCheck.reason || "Unauthorized" },
+        { status: authCheck.statusCode || 401 }
+      );
     }
 
-    const body = await req.json();
-    const content: string = body.content || body.description || "";
-    const transferAmount: number = Number(body.transferAmount || 0);
+    body = rawBody ? (JSON.parse(rawBody) as SepayWebhookPayload) : {};
+    const transactionId = extractTransactionId(body);
+    const content = String(body.content || body.description || "");
+    const orderCode = extractOrderCode(content) || undefined;
+    const transferAmount = Number(body.transferAmount || 0);
 
-    const match = content.match(/STBX[A-Z0-9]+/i);
-    if (!match) {
-      return NextResponse.json({ success: true, message: "No order code found" });
+    // 2. Anti-replay timestamp validation
+    const tsCheck = verifyWebhookTimestamp(req, body);
+    if (!tsCheck.valid) {
+      await logWebhookEvent({
+        authValid: true,
+        outcome: `replay_rejected: ${tsCheck.reason}`,
+        transactionId,
+        orderCode,
+        transferAmount,
+        transferType: body.transferType,
+        gateway: body.gateway,
+        transactionDate: body.transactionDate,
+        rawPayload: body,
+      });
+      return NextResponse.json({ error: tsCheck.reason }, { status: 400 });
     }
 
-    const orderCode = match[0].toUpperCase();
-    const rawOrder = await redis.get<string | OrderData>(`sepay:order:${orderCode}`);
-    if (!rawOrder) {
-      return NextResponse.json({ success: true, message: "Order not found or expired" });
-    }
+    // 3. Process transaction idempotently (atomic transaction_id + order lock + state machine)
+    const result = await processSepayTransaction(body, "webhook");
 
-    const order: OrderData = typeof rawOrder === "string" ? JSON.parse(rawOrder) : rawOrder;
-    if (order.status === "paid") {
-      return NextResponse.json({ success: true, message: "Already processed" });
-    }
-
-    if (transferAmount < order.amount) {
-      return NextResponse.json({ success: false, message: "Insufficient amount" }, { status: 400 });
-    }
-
-    const now = new Date();
-    const endDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-
-    const client = await clerkClient();
-    await client.users.updateUserMetadata(order.userId, {
-      publicMetadata: {
-        plan: order.planId,
-        startDate: now.toISOString(),
-        endDate: order.planId === "lifetime" ? null : endDate.toISOString(),
-      },
+    // 4. Persist sanitized payload log for audit & reconciliation
+    await logWebhookEvent({
+      authValid: true,
+      outcome: result.outcome,
+      transactionId: result.transactionId,
+      orderCode: result.orderCode,
+      transferAmount,
+      transferType: body.transferType,
+      gateway: body.gateway,
+      transactionDate: body.transactionDate,
+      rawPayload: body,
     });
 
-    await redis.set(
-      `sepay:order:${orderCode}`,
-      JSON.stringify({ ...order, status: "paid", paidAt: now.toISOString() }),
-      { ex: 86400 }
-    );
+    if (!result.success && result.outcome === "insufficient_amount") {
+      return NextResponse.json(
+        {
+          success: false,
+          outcome: result.outcome,
+          orderCode: result.orderCode,
+          transactionId: result.transactionId,
+          message: result.message,
+        },
+        { status: 400 }
+      );
+    }
 
-    return NextResponse.json({ success: true, orderCode, planId: order.planId });
+    return NextResponse.json({
+      success: result.success,
+      duplicate: Boolean(result.duplicate),
+      outcome: result.outcome,
+      orderCode: result.orderCode,
+      planId: result.planId,
+      transactionId: result.transactionId,
+      message: result.message,
+    });
   } catch (err: unknown) {
+    captureApiError(err, { route: "/api/sepay/webhook" });
     const message = err instanceof Error ? err.message : "Webhook error";
+    await logWebhookEvent({
+      authValid: true,
+      outcome: `error: ${message}`,
+      rawPayload: body && Object.keys(body).length > 0 ? body : { rawLength: rawBody.length },
+    });
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

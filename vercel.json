@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/sepay/reconcile",
+      "schedule": "*/15 * * * *"
+    }
+  ]
+}

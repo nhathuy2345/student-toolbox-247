@@ -5,6 +5,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 // 1. Import Footer vừa tạo
 import { Footer } from "./components/Footer";
 import { PromoBanner } from "./components/PromoBanner";
+import { TermsConsentGate } from "./components/TermsConsentGate";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* 4. Gọi Footer ở đây */}
           <Footer />
           <PromoBanner />
+          <TermsConsentGate />
           
         </body>
       </html>

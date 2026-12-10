@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getLimit, PlanType } from "@/lib/plans";
+import { saveAiHistory } from "@/lib/db";
+import { captureApiError } from "@/lib/monitoring";
 
 export async function POST(req: Request) {
   try {
@@ -20,7 +22,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: rateLimitResult.error }, { status: 429 });
     }
 
-    // 2. LOGIC CŨ
+    // 2. LOGIC XỬ LÝ AI
     const { text, mode, language } = await req.json();
 
     if (!text || text.trim() === "") {
@@ -58,10 +60,26 @@ export async function POST(req: Request) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error?.message || "Lỗi từ Gemini API");
 
-    const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text || "Không có phản hồi.";
+    const resultText = (data.candidates?.[0]?.content?.parts?.[0]?.text || "Không có phản hồi.").trim();
 
-    return NextResponse.json({ result: resultText.trim() });
+    if (userId) {
+      saveAiHistory({
+        userId,
+        tool: "Trợ lý AI",
+        title:
+          mode === "rewrite"
+            ? "Viết lại đoạn văn"
+            : mode === "translate"
+            ? `Dịch (${language || "Tiếng Anh"})`
+            : "Hỏi đáp AI",
+        inputPreview: text.trim().slice(0, 180),
+        output: resultText,
+      }).catch((err) => console.error("[History] Failed to save AI result:", err));
+    }
+
+    return NextResponse.json({ result: resultText });
   } catch (err: unknown) {
+    captureApiError(err, { route: "/api/ai" });
     const message = err instanceof Error ? err.message : "Lỗi server";
     return NextResponse.json({ error: message }, { status: 500 });
   }

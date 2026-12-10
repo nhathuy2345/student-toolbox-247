@@ -3,9 +3,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, Sparkles, Send, Copy, Check, MessageSquare,
-  Edit3, Languages, AlertCircle, RefreshCw
+  ArrowLeft,
+  Sparkles,
+  Send,
+  MessageSquare,
+  Edit3,
+  Languages,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
+import { QuotaBanner } from "@/app/components/QuotaBanner";
+import { ExportResultBar } from "@/app/components/ExportResultBar";
 
 type Mode = "chat" | "rewrite" | "translate";
 
@@ -16,11 +24,11 @@ export default function AIAssistant() {
   const [language, setLanguage] = useState("Tiếng Anh");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [quotaRefresh, setQuotaRefresh] = useState(0);
 
   const handleSubmit = async () => {
     if (!input.trim()) return;
-    
+
     setIsLoading(true);
     setError("");
     setResult("");
@@ -40,17 +48,10 @@ export default function AIAssistant() {
       setError(err instanceof Error ? err.message : "Lỗi xử lý");
     } finally {
       setIsLoading(false);
+      setQuotaRefresh((n) => n + 1);
     }
   };
 
-  const handleCopy = () => {
-    if (!result) return;
-    navigator.clipboard.writeText(result);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  // Chuyển chế độ thì reset kết quả cũ
   const changeMode = (m: Mode) => {
     setMode(m);
     setResult("");
@@ -72,7 +73,8 @@ export default function AIAssistant() {
       </header>
 
       <main className="max-w-6xl mx-auto px-6 pt-8">
-        
+        <QuotaBanner toolType="aiTools" refreshKey={quotaRefresh} rateLimitError={error} />
+
         {/* MODE SELECTOR */}
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <button
@@ -85,7 +87,7 @@ export default function AIAssistant() {
           >
             <MessageSquare size={16} /> Hỏi đáp
           </button>
-          
+
           <button
             onClick={() => changeMode("rewrite")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
@@ -96,7 +98,7 @@ export default function AIAssistant() {
           >
             <Edit3 size={16} /> Viết lại đoạn văn
           </button>
-          
+
           <button
             onClick={() => changeMode("translate")}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
@@ -108,7 +110,6 @@ export default function AIAssistant() {
             <Languages size={16} /> Dịch thuật
           </button>
 
-          {/* Language Selector for Translate Mode */}
           {mode === "translate" && (
             <select
               value={language}
@@ -127,7 +128,6 @@ export default function AIAssistant() {
 
         {/* MAIN SPLIT VIEW */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          
           {/* CỘT TRÁI: INPUT */}
           <div className="flex flex-col h-[550px]">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-full">
@@ -141,9 +141,11 @@ export default function AIAssistant() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
-                  mode === "chat" ? "Hỏi AI bất cứ điều gì (VD: Giải thích về Python)..." :
-                  mode === "rewrite" ? "Dán đoạn văn cần viết lại sao cho tự nhiên hơn..." :
-                  "Dán văn bản cần dịch vào đây..."
+                  mode === "chat"
+                    ? "Hỏi AI bất cứ điều gì (VD: Giải thích về Python)..."
+                    : mode === "rewrite"
+                    ? "Dán đoạn văn cần viết lại sao cho tự nhiên hơn..."
+                    : "Dán văn bản cần dịch vào đây..."
                 }
                 className="flex-1 w-full p-6 resize-none focus:outline-none bg-transparent dark:text-white text-slate-800 text-base leading-relaxed"
               />
@@ -152,15 +154,21 @@ export default function AIAssistant() {
                   onClick={handleSubmit}
                   disabled={isLoading || !input.trim()}
                   className={`px-8 py-3 rounded-xl text-white font-bold transition-all disabled:opacity-50 flex items-center gap-2 shadow-lg ${
-                    mode === "chat" ? "bg-amber-500 hover:bg-amber-400 shadow-amber-500/20" :
-                    mode === "rewrite" ? "bg-blue-600 hover:bg-blue-500 shadow-blue-500/20" :
-                    "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-500/20"
+                    mode === "chat"
+                      ? "bg-amber-500 hover:bg-amber-400 shadow-amber-500/20"
+                      : mode === "rewrite"
+                      ? "bg-blue-600 hover:bg-blue-500 shadow-blue-500/20"
+                      : "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-500/20"
                   }`}
                 >
                   {isLoading ? (
-                    <><RefreshCw size={18} className="animate-spin" /> Đang xử lý...</>
+                    <>
+                      <RefreshCw size={18} className="animate-spin" /> Đang xử lý...
+                    </>
                   ) : (
-                    <><Send size={18} /> {mode === "chat" ? "Gửi câu hỏi" : "Bắt đầu xử lý"}</>
+                    <>
+                      <Send size={18} /> {mode === "chat" ? "Gửi câu hỏi" : "Bắt đầu xử lý"}
+                    </>
                   )}
                 </button>
               </div>
@@ -170,22 +178,15 @@ export default function AIAssistant() {
           {/* CỘT PHẢI: OUTPUT */}
           <div className="flex flex-col h-[550px]">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-full relative">
-              <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-between items-center">
+              <div className="px-6 py-3.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-wrap justify-between items-center gap-2">
                 <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Kết quả từ AI</span>
-                {result && (
-                  <button
-                    onClick={handleCopy}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
-                  >
-                    {copied ? <><Check size={14} className="text-emerald-500" /> Đã chép</> : <><Copy size={14} /> Copy</>}
-                  </button>
-                )}
+                <ExportResultBar content={result} title="Kết quả Trợ lý AI" filename={`tro-ly-ai-${mode}`} />
               </div>
-              
+
               <div className="flex-1 p-6 overflow-y-auto">
                 {error ? (
                   <div className="p-4 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 rounded-xl flex items-start gap-3 text-sm font-medium border border-rose-200 dark:border-rose-500/20">
-                    <AlertCircle size={18} className="shrink-0 mt-0.5" /> 
+                    <AlertCircle size={18} className="shrink-0 mt-0.5" />
                     <p>{error}</p>
                   </div>
                 ) : result ? (
@@ -201,7 +202,6 @@ export default function AIAssistant() {
               </div>
             </div>
           </div>
-
         </div>
       </main>
     </div>
