@@ -183,6 +183,41 @@ function safeEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+function firstEnv(...keys: string[]): string {
+  for (const key of keys) {
+    const value = process.env[key]?.trim();
+    if (value) return value;
+  }
+  return "";
+}
+
+function getWebhookApiKey(): string {
+  return firstEnv("SEPAY_WEBHOOK_API_KEY", "NEXT_PUBLIC_SEPAY_WEBHOOK_API_KEY");
+}
+
+function getWebhookHmacSecret(): string {
+  return firstEnv("SEPAY_WEBHOOK_HMAC_SECRET", "SEPAY_WEBHOOK_SECRET");
+}
+
+export function getSepayRuntimeConfig() {
+  return {
+    webhookApiKeyConfigured: Boolean(getWebhookApiKey()),
+    webhookHmacConfigured: Boolean(getWebhookHmacSecret()),
+    transactionsApiConfigured: Boolean(firstEnv("SEPAY_API_TOKEN")),
+  };
+}
+
+function extractPresentedApiKey(authHeader: string): string {
+  const trimmed = authHeader.trim();
+  if (!trimmed) return "";
+  const match = trimmed.match(/^(?:Apikey|Api-Key|Bearer)\s+(.+)$/i);
+  return (match?.[1] || trimmed).trim();
+}
+
+function hmacHex(secret: string, message: string): string {
+  return crypto.createHmac("sha256", secret).update(message, "utf8").digest("hex").toLowerCase();
+}
+
 /**
  * Verifies SePay webhook authenticity using server-only secrets:
  * - Authorization: Apikey <SEPAY_WEBHOOK_API_KEY>
@@ -193,8 +228,8 @@ export function verifyWebhookAuth(
   req: Request,
   rawBody: string
 ): { valid: boolean; reason?: string; statusCode?: number } {
-  const expectedApiKey = process.env.SEPAY_WEBHOOK_API_KEY;
-  const hmacSecret = process.env.SEPAY_WEBHOOK_HMAC_SECRET;
+  const expectedApiKey = getWebhookApiKey();
+  const hmacSecret = getWebhookHmacSecret();
 
   if (!expectedApiKey && !hmacSecret) {
     return {
@@ -205,9 +240,8 @@ export function verifyWebhookAuth(
   }
 
   if (expectedApiKey) {
-    const authHeader = req.headers.get("authorization") || "";
-    const expectedHeader = `Apikey ${expectedApiKey}`;
-    if (!safeEqual(authHeader, expectedHeader)) {
+    const presented = extractPresentedApiKey(req.headers.get("authorization") || "");
+    if (!presented || !safeEqual(presented, expectedApiKey)) {
       return { valid: false, reason: "Invalid Apikey authorization header", statusCode: 401 };
     }
   }
@@ -216,13 +250,13 @@ export function verifyWebhookAuth(
     const sigHeader =
       req.headers.get("x-sepay-signature") || req.headers.get("x-webhook-signature") || "";
     const normalizedSig = sigHeader.replace(/^sha256=/i, "").trim().toLowerCase();
-    const expectedHmac = crypto
-      .createHmac("sha256", hmacSecret)
-      .update(rawBody, "utf8")
-      .digest("hex")
-      .toLowerCase();
-
-    if (!normalizedSig || !safeEqual(normalizedSig, expectedHmac)) {
+    const timestamp = req.headers.get("x-sepay-timestamp")?.trim() || "";
+    const candidates = [
+      ...(timestamp ? [hmacHex(hmacSecret, `${timestamp}.${rawBody}`)] : []),
+      hmacHex(hmacSecret, rawBody),
+    ];
+    const matched = Boolean(normalizedSig) && candidates.some((expected) => safeEqual(normalizedSig, expected));
+    if (!matched) {
       return { valid: false, reason: "Invalid HMAC signature", statusCode: 401 };
     }
   }
@@ -491,14 +525,13 @@ export async function processSepayTransaction(
     );
     await saveOrder(paidOrder);
 
-    // Send payment receipt email (non-blocking for webhook response)
-    client.users
-      .getUser(order.userId)
-      .then((u) => {
-        const email = u.emailAddresses[0]?.emailAddress;
-        if (!email) return;
+    // Send payment receipt email (awaited so Vercel serverless does not terminate early)
+    try {
+      const u = await client.users.getUser(order.userId);
+      const email = u.emailAddresses[0]?.emailAddress;
+      if (email) {
         const name = `${u.firstName || ""} ${u.lastName || ""}`.trim();
-        return sendPaymentReceiptEmail({
+        await sendPaymentReceiptEmail({
           to: email,
           userName: name || undefined,
           orderCode,
@@ -508,8 +541,10 @@ export async function processSepayTransaction(
           paidAt: paidOrder.paidAt || now.toISOString(),
           endDate: order.planId === "lifetime" ? null : endDate.toISOString(),
         });
-      })
-      .catch((err) => console.error("[SePay] Receipt email error:", err));
+      }
+    } catch (err) {
+      console.error("[SePay] Receipt email error:", err);
+    }
 
     return {
       success: true,
@@ -662,12 +697,12 @@ export async function reconcileSepayOrders(
         orderCode: freshOrder.orderCode,
         action: "marked_expired",
       });
-      clerkClient()
-        .then((client) => client.users.getUser(freshOrder.userId))
-        .then((u) => {
-          const email = u.emailAddresses[0]?.emailAddress;
-          if (!email) return;
-          return sendOrderExpiredEmail({
+      try {
+        const client = await clerkClient();
+        const u = await client.users.getUser(freshOrder.userId);
+        const email = u.emailAddresses[0]?.emailAddress;
+        if (email) {
+          await sendOrderExpiredEmail({
             to: email,
             userName: `${u.firstName || ""} ${u.lastName || ""}`.trim() || undefined,
             orderCode: freshOrder.orderCode,
@@ -675,8 +710,10 @@ export async function reconcileSepayOrders(
             amount: freshOrder.amount,
             expiresAt: freshOrder.expiresAt,
           });
-        })
-        .catch(() => {});
+        }
+      } catch {
+        // ignore email errors during reconciliation
+      }
     }
   }
 

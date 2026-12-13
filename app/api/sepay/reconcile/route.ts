@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { captureApiError } from "@/lib/monitoring";
-import { reconcileSepayOrders, redis, SepayWebhookPayload } from "@/lib/sepay";
+import { getSepayRuntimeConfig, reconcileSepayOrders, redis, SepayWebhookPayload } from "@/lib/sepay";
 import { getAllOrders } from "@/lib/db";
 
 async function isAuthorized(req: Request): Promise<boolean> {
@@ -38,6 +38,7 @@ export async function GET(req: Request) {
       orders,
       webhookLogs: webhookLogs.map((l) => (typeof l === "string" ? JSON.parse(l) : l)),
       reconcileLogs: reconcileLogs.map((l) => (typeof l === "string" ? JSON.parse(l) : l)),
+      config: getSepayRuntimeConfig(),
     });
   }
 

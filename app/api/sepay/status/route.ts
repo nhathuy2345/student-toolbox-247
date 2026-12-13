@@ -29,22 +29,23 @@ export async function GET(req: Request) {
     if (order.status === "pending" && order.expiresAt && Date.now() > Date.parse(order.expiresAt)) {
       order = transitionOrder(order, "expired", "Payment window expired on status poll");
       await saveOrder(order);
-      const expiredOrder = order;
-      clerkClient()
-        .then((client) => client.users.getUser(expiredOrder.userId))
-        .then((u) => {
-          const email = u.emailAddresses[0]?.emailAddress;
-          if (!email) return;
-          return sendOrderExpiredEmail({
+      try {
+        const client = await clerkClient();
+        const u = await client.users.getUser(order.userId);
+        const email = u.emailAddresses[0]?.emailAddress;
+        if (email) {
+          await sendOrderExpiredEmail({
             to: email,
             userName: `${u.firstName || ""} ${u.lastName || ""}`.trim() || undefined,
-            orderCode: expiredOrder.orderCode,
-            planId: expiredOrder.planId,
-            amount: expiredOrder.amount,
-            expiresAt: expiredOrder.expiresAt,
+            orderCode: order.orderCode,
+            planId: order.planId,
+            amount: order.amount,
+            expiresAt: order.expiresAt,
           });
-        })
-        .catch(() => {});
+        }
+      } catch {
+        // ignore email errors on status poll
+      }
     }
 
     return NextResponse.json({

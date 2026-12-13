@@ -81,6 +81,11 @@ function AdminDashboardContent() {
   const [users, setUsers] = useState<CustomerUser[]>([]);
   const [sepayOrders, setSepayOrders] = useState<SepayOrderRow[]>([]);
   const [webhookLogs, setWebhookLogs] = useState<WebhookLogRow[]>([]);
+  const [sepayConfig, setSepayConfig] = useState({
+    webhookApiKeyConfigured: true,
+    webhookHmacConfigured: false,
+    transactionsApiConfigured: true,
+  });
   const [reconciling, setReconciling] = useState(false);
   const [reconcileSummary, setReconcileSummary] = useState<string>("");
   const [nowMs, setNowMs] = useState<number>(0);
@@ -114,6 +119,13 @@ function AdminDashboardContent() {
         const sepay = await sepayRes.json();
         setSepayOrders(sepay.orders || []);
         setWebhookLogs(sepay.webhookLogs || []);
+        if (sepay.config) {
+          setSepayConfig({
+            webhookApiKeyConfigured: Boolean(sepay.config.webhookApiKeyConfigured),
+            webhookHmacConfigured: Boolean(sepay.config.webhookHmacConfigured),
+            transactionsApiConfigured: Boolean(sepay.config.transactionsApiConfigured),
+          });
+        }
       }
       setNowMs(Date.now());
     } finally {
@@ -505,6 +517,29 @@ function AdminDashboardContent() {
         {/* TAB 4: SEPAY & ĐỐI SOÁT */}
         {activeTab === "sepay" && (
           <div className="space-y-6">
+            {sepayConfig &&
+              !sepayConfig.webhookApiKeyConfigured &&
+              !sepayConfig.webhookHmacConfigured && (
+              <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-sm text-rose-900 dark:text-rose-200">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle size={18} className="text-rose-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">Webhook SePay đang bị từ chối vì thiếu secret trên server.</p>
+                    <p className="mt-1 text-xs leading-5">
+                      Thêm biến môi trường <code className="font-mono">SEPAY_WEBHOOK_API_KEY</code> (trùng API Key đã
+                      cấu hình trên dashboard SePay) rồi redeploy. Đơn PENDING sẽ không tự paid cho đến khi webhook
+                      được nhận hoặc bạn chạy đối soát.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+            {sepayConfig && !sepayConfig.transactionsApiConfigured && (
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300">
+                Đối soát tự động cần <code className="font-mono">SEPAY_API_TOKEN</code> để đọc lịch sử giao dịch SePay.
+                Hiện token này chưa được cấu hình nên nút đối soát chỉ hết hạn đơn, không bù thanh toán bị miss.
+              </div>
+            )}
             {stalePendingOrders.length > 0 && (
               <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex flex-wrap items-center justify-between gap-3 text-sm text-amber-900 dark:text-amber-200">
                 <div className="flex items-center gap-2.5">
