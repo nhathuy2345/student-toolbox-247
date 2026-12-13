@@ -19,90 +19,77 @@ export default function PrivacyPolicy() {
             của người dùng theo đúng quy định pháp luật hiện hành về bảo vệ dữ liệu cá nhân.
           </p>
 
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">1. Dữ liệu chúng tôi thu thập</h2>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">1. Thông tin chúng tôi thu thập</h2>
           <ul className="list-disc pl-5 space-y-2">
             <li>
-              <strong>Thông tin tài khoản (khi đăng nhập):</strong> Địa chỉ email, tên hiển thị, mã định danh người dùng
-              (User ID) và thông tin gói dịch vụ (<code>free</code>, <code>pro</code>, <code>premium</code>,{" "}
-              <code>lifetime</code>, ngày bắt đầu/hết hạn) được quản lý qua dịch vụ xác thực Clerk.
+              <strong>Thông tin tài khoản (khi bạn đăng nhập):</strong> Email, tên hiển thị và thông tin gói dịch vụ bạn
+              đang sử dụng (gói miễn phí hoặc các gói trả phí, thời hạn sử dụng).
             </li>
             <li>
-              <strong>Dữ liệu kỹ thuật &amp; chống lạm dụng (bao gồm người dùng miễn phí không đăng nhập):</strong> Địa chỉ IP
-              (từ header mạng <code>x-vercel-forwarded-for</code> / <code>x-real-ip</code>), chuỗi User-Agent và bộ đếm
-              số lượt gọi API theo phút/ngày nhằm giới hạn tần suất (rate limiting), ngăn chặn spam và bảo vệ hệ thống AI.
+              <strong>Thông tin truy cập cơ bản:</strong> Địa chỉ mạng (IP), thông tin trình duyệt và số lần sử dụng công
+              cụ trong ngày để giới hạn lượt dùng hợp lý, tránh tình trạng spam làm chậm hệ thống.
             </li>
             <li>
-              <strong>Dữ liệu thanh toán &amp; đối soát đơn hàng:</strong> Mã đơn hàng (<code>STBX...</code>), gói dịch vụ,
-              số tiền thanh toán, mã giao dịch ngân hàng (<code>transaction_id</code>), trạng thái đơn hàng
-              (<code>pending</code>, <code>paid</code>, <code>failed</code>, <code>expired</code>, <code>refunded</code>),
-              thời gian giao dịch và log payload webhook từ cổng thanh toán SePay.{" "}
-              <strong>Chúng tôi không thu thập và không lưu trữ số thẻ, mã CVV hay mật khẩu ngân hàng của bạn.</strong>
+              <strong>Thông tin thanh toán:</strong> Mã đơn hàng, gói dịch vụ, số tiền và trạng thái thanh toán để xác nhận
+              nâng cấp tài khoản cho bạn.{" "}
+              <strong>Chúng tôi tuyệt đối không thu thập hay lưu trữ số thẻ, mã bảo mật (CVV) hoặc mật khẩu ngân hàng của bạn.</strong>
             </li>
             <li>
-              <strong>Nội dung bạn nhập vào công cụ:</strong> Văn bản bạn chủ động gửi tới các công cụ AI (trợ lý, viết lại,
-              dịch, tạo quiz, flashcard, CV...). Các công cụ xử lý trực tiếp trên trình duyệt (PDF Tools, Đếm từ, Trích dẫn,
-              Pomodoro) chạy hoàn toàn phía client-side và không tải tệp lên máy chủ.
+              <strong>Nội dung bạn nhập vào công cụ:</strong> Văn bản bạn gửi cho các công cụ AI (như viết lại, dịch thuật,
+              tạo câu hỏi, tạo CV...). Với các công cụ xử lý tệp như PDF, đếm từ, tạo trích dẫn hay đồng hồ tập trung, mọi
+              thao tác đều diễn ra ngay trên trình duyệt của bạn, tệp của bạn không bị tải lên máy chủ.
             </li>
           </ul>
 
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">2. Mục đích sử dụng dữ liệu</h2>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">2. Chúng tôi dùng thông tin đó để làm gì?</h2>
           <ul className="list-disc pl-5 space-y-2">
-            <li>Cung cấp tính năng AI, đồng bộ gói dịch vụ và xác thực quyền truy cập của tài khoản.</li>
-            <li>Chống spam, bot tự động và đảm bảo công bằng hạn mức sử dụng miễn phí theo IP/tài khoản.</li>
-            <li>Xác nhận thanh toán tự động qua webhook SePay, xử lý idempotency (tránh cộng gói trùng lặp), đối soát giao dịch và hỗ trợ hoàn tiền/khiếu nại.</li>
+            <li>Giúp bạn đăng nhập, sử dụng các công cụ AI và đồng bộ đúng quyền lợi gói dịch vụ của mình.</li>
+            <li>Ngăn chặn spam, đảm bảo hệ thống hoạt động ổn định và công bằng cho mọi người dùng.</li>
+            <li>Xác nhận thanh toán tự động, nâng cấp gói kịp thời và hỗ trợ đối soát khi có khiếu nại hoặc yêu cầu hoàn tiền.</li>
           </ul>
 
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">3. Thời gian lưu trữ dữ liệu (Data Retention)</h2>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">3. Thời gian lưu trữ thông tin</h2>
           <ul className="list-disc pl-5 space-y-2">
             <li>
-              <strong>Bộ đếm giới hạn tần suất theo IP/User ID:</strong> Bộ đếm theo phút tự động hết hạn sau{" "}
-              <strong>60 giây</strong>; bộ đếm lượt dùng ngày tự động xóa sau <strong>24 giờ</strong> trên Upstash Redis.
+              <strong>Lượt sử dụng trong ngày:</strong> Tự động xóa sau <strong>24 giờ</strong>.
             </li>
             <li>
-              <strong>Đơn hàng thanh toán:</strong> Lưu trong bộ nhớ đệm tối đa <strong>7 ngày</strong> để theo dõi trạng thái
-              và đối soát khiếu nại phát sinh.
+              <strong>Thông tin đơn hàng &amp; giao dịch:</strong> Lưu tạm thời từ <strong>7 đến 90 ngày</strong> để theo dõi
+              trạng thái, đối soát và hỗ trợ giải quyết khiếu nại tài chính nếu có.
             </li>
             <li>
-              <strong>Log webhook &amp; mã giao dịch (<code>transaction_id</code>) đối soát SePay:</strong> Lưu tối đa{" "}
-              <strong>90 ngày</strong> phục vụ chống xử lý trùng lặp (idempotency), kiểm toán và đối soát tài chính.
+              <strong>Thông tin tài khoản:</strong> Được lưu trong suốt thời gian bạn sử dụng dịch vụ, hoặc cho đến khi bạn
+              yêu cầu xóa tài khoản.
             </li>
             <li>
-              <strong>Thông tin tài khoản (Clerk):</strong> Lưu giữ trong suốt thời gian tài khoản hoạt động hoặc cho đến khi
-              bạn yêu cầu xóa tài khoản.
-            </li>
-            <li>
-              <strong>Văn bản gửi tới AI:</strong> Chỉ dùng để tạo phản hồi theo yêu cầu tức thời, không lưu trữ lâu dài trên
-              cơ sở dữ liệu nội bộ của Student Toolbox 247.
+              <strong>Nội dung bạn nhập cho AI:</strong> Chỉ dùng để trả lời ngay lúc đó, chúng tôi không lưu trữ lâu dài nội
+              dung này trên hệ thống.
             </li>
           </ul>
 
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">4. Chia sẻ dữ liệu với bên thứ ba</h2>
-          <p>Chúng tôi chỉ chia sẻ dữ liệu ở mức tối thiểu cần thiết để vận hành dịch vụ với các đối tác sau:</p>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">4. Chia sẻ thông tin với đối tác</h2>
+          <p>Chúng tôi chỉ chia sẻ thông tin ở mức cần thiết nhất để dịch vụ hoạt động trơn tru:</p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
-              <strong>SePay (Cổng thanh toán chuyển khoản VietQR):</strong> Khi bạn tạo đơn nâng cấp, hệ thống tạo mã đơn
-              hàng (<code>STBX...</code>) và số tiền tương ứng để hiển thị QR. Khi bạn chuyển khoản, SePay gửi thông báo biến
-              động số dư (webhook) gồm mã giao dịch, số tiền, nội dung chuyển khoản và thời gian giao dịch về máy chủ của
-              chúng tôi để xác nhận nâng cấp gói và đối soát.
+              <strong>Đối tác thanh toán (SePay):</strong> Hỗ trợ tạo mã chuyển khoản VietQR và tự động báo về hệ thống khi
+              bạn chuyển khoản thành công để mở khóa gói dịch vụ.
             </li>
             <li>
-              <strong>Clerk:</strong> Cung cấp dịch vụ đăng nhập (Google/Email) và lưu trữ trạng thái gói dịch vụ của tài khoản.
+              <strong>Đối tác đăng nhập &amp; hạ tầng lưu trữ:</strong> Hỗ trợ bạn đăng nhập nhanh bằng Google/Email và vận
+              hành hệ thống ổn định.
             </li>
             <li>
-              <strong>Google Gemini API:</strong> Tiếp nhận nội dung văn bản bạn gửi ở các tính năng AI để sinh kết quả.
-            </li>
-            <li>
-              <strong>Vercel &amp; Upstash Redis:</strong> Hạ tầng lưu trữ tạm thời (rate limit, trạng thái đơn hàng, log đối
-              soát) và thực thi API phía máy chủ.
+              <strong>Đối tác trí tuệ nhân tạo (Google Gemini):</strong> Tiếp nhận nội dung bạn nhập để tạo ra câu trả lời
+              cho các tính năng AI.
             </li>
           </ul>
-          <p>Chúng tôi cam kết không bán, cho thuê hoặc chia sẻ dữ liệu cá nhân của bạn cho bên thứ ba vì mục đích quảng cáo.</p>
+          <p>Chúng tôi cam kết không bán, cho thuê hay chia sẻ thông tin cá nhân của bạn cho bất kỳ bên nào khác vì mục đích quảng cáo.</p>
 
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">5. Biện pháp bảo mật &amp; Quyền của bạn</h2>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mt-8">5. Bảo mật &amp; Quyền của bạn</h2>
           <ul className="list-disc pl-5 space-y-2">
-            <li>Toàn bộ dữ liệu truyền tải được mã hóa qua HTTPS/TLS; khóa bí mật (API key, Webhook secret, Redis token) chỉ lưu tại biến môi trường máy chủ (server-only), tuyệt đối không nhúng vào mã nguồn trình duyệt.</li>
-            <li>Webhook thanh toán từ SePay được xác thực khóa bí mật/chữ ký theo thời gian thực (constant-time verification), kiểm tra cửa sổ thời gian chống replay và khóa giao dịch duy nhất theo <code>transaction_id</code>.</li>
-            <li>Bạn có quyền yêu cầu truy xuất thông tin tài khoản, chỉnh sửa hoặc xóa vĩnh viễn tài khoản và dữ liệu liên quan thông qua trang <Link href="/lien-he" className="text-blue-600 hover:underline">Liên hệ</Link>.</li>
+            <li>Mọi thông tin trao đổi giữa thiết bị của bạn và hệ thống đều được mã hóa an toàn; các thông tin nhạy cảm của hệ thống được bảo vệ nghiêm ngặt trên máy chủ.</li>
+            <li>Mọi giao dịch thanh toán đều được kiểm tra và xác thực chặt chẽ để tránh sai sót hoặc cộng nhầm gói.</li>
+            <li>Bạn có toàn quyền yêu cầu xem lại, chỉnh sửa hoặc xóa vĩnh viễn tài khoản và dữ liệu của mình thông qua trang <Link href="/lien-he" className="text-blue-600 hover:underline">Liên hệ</Link>.</li>
           </ul>
         </div>
       </div>
