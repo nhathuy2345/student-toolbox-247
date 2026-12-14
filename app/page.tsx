@@ -3,6 +3,7 @@ import { Sparkles, User } from "lucide-react";
 import { AuthButton } from "./components/AuthButton";
 import { ToolsSection } from "./components/ToolsSection";
 import { UpgradeOrBadge } from "./components/UpgradeOrBadge";
+import { BrandLogo } from "./components/BrandLogo";
 
 export default function Home() {
   return (
@@ -10,17 +11,9 @@ export default function Home() {
       {/* HEADER (Kính mờ) */}
       <header className="sticky top-0 z-50 border-b border-slate-200/50 dark:border-slate-800/50 bg-white/60 dark:bg-[#09090b]/60 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img
-              src="/logo.jpg"
-              alt="Student Toolbox 247"
-              className="w-9 h-9 rounded-xl object-cover shadow-sm border border-slate-200/70 dark:border-slate-800"
-            />
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight hidden sm:block">
-              Student Toolbox{" "}
-              <span className="text-blue-600 dark:text-blue-500">247</span>
-            </h1>
-          </div>
+          <Link href="/" className="flex items-center">
+            <BrandLogo size="md" hideTextOnMobile />
+          </Link>
 
           {/* NÚT NÂNG CẤP HOẶC BADGE GÓI HIỆN TẠI */}
           <div className="flex items-center gap-2.5 md:gap-3">

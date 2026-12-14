@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, Scale, Mail, Star, Send, CheckCircle2, MessageSquareHeart } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -36,15 +37,8 @@ export function Footer() {
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
         {/* Cột trái: Logo & Bản quyền */}
         <div className="flex flex-col items-center md:items-start gap-3">
-          <Link href="/" className="flex items-center gap-2">
-            <img
-              src="/logo.jpg"
-              alt="Student Toolbox 247"
-              className="w-8 h-8 rounded-lg object-cover shadow-sm border border-slate-200/70 dark:border-slate-800"
-            />
-            <span className="font-bold text-slate-900 dark:text-white tracking-tight">
-              Student Toolbox <span className="text-blue-600 dark:text-blue-500">247</span>
-            </span>
+          <Link href="/" className="flex items-center">
+            <BrandLogo size="sm" />
           </Link>
           <p className="text-sm text-slate-500 dark:text-slate-400 text-center md:text-left leading-relaxed">
             Nền tảng hỗ trợ học tập toàn diện cho sinh viên.
