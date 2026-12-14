@@ -48,7 +48,7 @@ const SLIDES = [
     color: "text-red-500",
     bg: "bg-red-500/10",
     title: "Tóm tắt Video YouTube & Tạo Quiz",
-    desc: "Tự động lấy transcript, chia mốc thời gian và tạo câu hỏi ôn tập nhanh chóng.",
+    desc: "Soạn ghi chú ôn thi từ bài giảng: ý chính, dàn ý, mốc tua video và quiz.",
   },
   {
     icon: Camera,

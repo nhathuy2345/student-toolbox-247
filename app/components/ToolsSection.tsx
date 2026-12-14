@@ -41,7 +41,7 @@ const tools = [
   },
   {
     name: "Tóm tắt Video YouTube",
-    desc: "Tự động lấy transcript, chia mốc thời gian và tạo quiz ôn tập.",
+    desc: "Ghi chú ôn thi từ bài giảng: ý chính, dàn ý, mốc tua video và quiz.",
     icon: Video,
     href: "/tom-tat-youtube",
     category: "study",
