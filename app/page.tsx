@@ -11,9 +11,11 @@ export default function Home() {
       <header className="sticky top-0 z-50 border-b border-slate-200/50 dark:border-slate-800/50 bg-white/60 dark:bg-[#09090b]/60 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20 text-white font-bold text-lg">
-              S
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Student Toolbox 247"
+              className="w-9 h-9 rounded-xl object-cover shadow-sm border border-slate-200/70 dark:border-slate-800"
+            />
             <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight hidden sm:block">
               Student Toolbox{" "}
               <span className="text-blue-600 dark:text-blue-500">247</span>

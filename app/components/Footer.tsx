@@ -37,9 +37,11 @@ export function Footer() {
         {/* Cột trái: Logo & Bản quyền */}
         <div className="flex flex-col items-center md:items-start gap-3">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-linear-to-tr from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
-              S
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Student Toolbox 247"
+              className="w-8 h-8 rounded-lg object-cover shadow-sm border border-slate-200/70 dark:border-slate-800"
+            />
             <span className="font-bold text-slate-900 dark:text-white tracking-tight">
               Student Toolbox <span className="text-blue-600 dark:text-blue-500">247</span>
             </span>
